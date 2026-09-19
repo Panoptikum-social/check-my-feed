@@ -7,18 +7,24 @@ defmodule CheckMyFeed do
   looking at it: what it sees is exactly what a podcast app would get.
   """
 
-  alias CheckMyFeed.{Feed, Rules}
+  alias CheckMyFeed.{Feed, Report, Rules}
 
   @doc """
   Runs all rules against `xml`.
 
-  Returns `{:ok, findings}` (an empty list means nothing to complain about),
-  or `{:error, {:invalid_xml, reason}}` if the document can't be parsed at all.
+  Returns `{:ok, %CheckMyFeed.Report{}}` with the `findings` (problems) and the
+  `passed` rules, or `{:error, {:invalid_xml, reason}}` if the document can't
+  be parsed at all.
   """
   def check(xml) when is_binary(xml) do
     with {:ok, feed} <- Feed.parse(xml) do
-      findings = Enum.flat_map(Rules.all(), &Rules.run(&1, feed))
-      {:ok, findings}
+      results = for rule <- Rules.all(), do: {rule, Rules.run(rule, feed)}
+
+      {:ok,
+       %Report{
+         findings: Enum.flat_map(results, fn {_rule, findings} -> findings end),
+         passed: for({rule, []} <- results, do: rule)
+       }}
     end
   end
 end

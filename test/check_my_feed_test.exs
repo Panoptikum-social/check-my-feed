@@ -17,12 +17,21 @@ defmodule CheckMyFeedTest do
   """
 
   defp ids(xml) do
-    {:ok, findings} = CheckMyFeed.check(xml)
-    Enum.map(findings, & &1.rule_id)
+    {:ok, report} = CheckMyFeed.check(xml)
+    Enum.map(report.findings, & &1.rule_id)
   end
 
-  test "a valid feed has no findings" do
-    assert {:ok, []} = CheckMyFeed.check(@valid)
+  test "a valid feed has no findings and passes every rule" do
+    assert {:ok, report} = CheckMyFeed.check(@valid)
+    assert report.findings == []
+    assert length(report.passed) == length(CheckMyFeed.Rules.all())
+  end
+
+  test "a failing rule is not listed as passed" do
+    xml = String.replace(@valid, "<link>https://example.com</link>", "")
+    {:ok, report} = CheckMyFeed.check(xml)
+    refute "rss2.channel.required" in Enum.map(report.passed, & &1.id)
+    assert "rss2.root" in Enum.map(report.passed, & &1.id)
   end
 
   test "unparseable XML is an error, not a crash" do
@@ -44,7 +53,7 @@ defmodule CheckMyFeedTest do
 
   test "missing channel elements are reported one by one" do
     xml = String.replace(@valid, "<link>https://example.com</link>", "")
-    {:ok, [finding]} = CheckMyFeed.check(xml)
+    {:ok, %{findings: [finding]}} = CheckMyFeed.check(xml)
     assert finding.rule_id == "rss2.channel.required"
     assert finding.detail =~ "<link>"
     assert finding.severity == :error
