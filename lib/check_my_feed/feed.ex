@@ -29,6 +29,7 @@ defmodule CheckMyFeed.Feed do
 
   def child(node, name), do: node |> children(name) |> List.first()
 
+  def attr(nil, _key), do: nil
   def attr(%{attr: attr}, key), do: Keyword.get(attr, key)
 
   @doc "Trimmed text content of a node, or `nil` if there is none."
