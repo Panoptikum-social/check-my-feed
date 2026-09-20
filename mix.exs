@@ -29,7 +29,7 @@ defmodule CheckMyFeed.MixProject do
   defp package do
     [
       licenses: ["AGPL-3.0-or-later"],
-      links: %{"Source" => "https://code.informatom.com/Panoptikum/check-my-feed"},
+      links: %{"Source" => "https://github.com/Panoptikum-social/check-my-feed"},
       files: ~w(lib mix.exs README.md LICENSE)
     ]
   end
