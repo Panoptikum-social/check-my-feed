@@ -15,6 +15,7 @@ defmodule CheckMyFeedTest do
       <item>
         <title>Episode 1</title>
         <guid>ep-1</guid>
+        <pubDate>Sat, 01 Apr 2023 19:00:00 GMT</pubDate>
         <itunes:episode>1</itunes:episode>
         <enclosure url="https://example.com/1.mp3" length="123" type="audio/mpeg"/>
       </item>
@@ -69,7 +70,7 @@ defmodule CheckMyFeedTest do
 
   test "item without title and description" do
     xml = String.replace(@valid, "<title>Episode 1</title>", "")
-    assert ids(xml) == ["rss2.item.title_or_description"]
+    assert ids(xml) == ["rss2.item.title_or_description", "apple.item.title"]
   end
 
   test "enclosure missing attributes" do
@@ -82,7 +83,7 @@ defmodule CheckMyFeedTest do
 
     defp item(n, extra \\ "") do
       """
-      <item><title>E#{n}</title><guid>g#{n}</guid>#{extra}
+      <item><title>E#{n}</title><guid>g#{n}</guid><pubDate>Sat, 01 Apr 2023 19:00:00 GMT</pubDate>#{extra}
       <enclosure url="https://example.com/#{n}.mp3" length="1" type="audio/mpeg"/></item>
       """
     end
@@ -100,6 +101,30 @@ defmodule CheckMyFeedTest do
 
     test "artwork without an extension is not judged" do
       assert ids(replace("cover.jpg", "cover")) == []
+    end
+
+    test "missing or wrong itunes namespace" do
+      xml =
+        String.replace(@valid, ~s( xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"), "")
+
+      assert "apple.namespace" in ids(xml)
+
+      wrong = replace("podcast-1.0.dtd", "Podcast-1.0.dtd")
+      assert ids(wrong) == ["apple.namespace"]
+    end
+
+    test "artwork of an episode with a wrong extension" do
+      xml = replace_items(item(1, ~s(<itunes:image href="https://example.com/ep.gif"/>)))
+      {:ok, %{findings: [finding]}} = CheckMyFeed.check(xml)
+      assert finding.rule_id == "apple.channel.image.format"
+      assert finding.detail =~ "Item 1 artwork"
+    end
+
+    test "language must look like an ISO 639 code" do
+      assert ids(replace("<language>en</language>", "<language>de-AT</language>")) == []
+
+      assert ids(replace("<language>en</language>", "<language>english</language>")) ==
+               ["apple.channel.language"]
     end
 
     test "missing language and explicit" do
@@ -123,9 +148,99 @@ defmodule CheckMyFeedTest do
       three =
         ~s(<itunes:category text="Technology"/><itunes:category text="History"/><itunes:category text="Government"/>)
 
-      assert ids(replace(~s(<itunes:category text="Technology"/>), three)) == [
-               "apple.channel.category"
+      {:ok, %{findings: [finding]}} =
+        CheckMyFeed.check(replace(~s(<itunes:category text="Technology"/>), three))
+
+      assert finding.rule_id == "apple.channel.category.count"
+      assert finding.severity == :info
+    end
+
+    test "required Apple tags are errors, not warnings" do
+      xml =
+        replace("<language>en</language>", "")
+        |> String.replace("<itunes:explicit>false</itunes:explicit>", "")
+
+      {:ok, report} = CheckMyFeed.check(xml)
+      assert Enum.all?(report.findings, &(&1.severity == :error))
+    end
+
+    test "show type" do
+      assert ids(replace("<language>", "<itunes:type>serial</itunes:type><language>")) == []
+
+      assert ids(replace("<language>", "<itunes:type>random</itunes:type><language>")) ==
+               ["apple.channel.type"]
+    end
+
+    test "serial shows need episode numbers on full episodes" do
+      serial = replace("<language>", "<itunes:type>serial</itunes:type><language>")
+
+      xml =
+        Regex.replace(
+          ~r/<item>.*<\/item>/s,
+          serial,
+          item(1, "<itunes:episode>1</itunes:episode>") <> item(2)
+        )
+
+      assert ids(xml) == ["apple.item.numbering.serial", "apple.item.numbering.consistency"]
+
+      trailer = item(2, "<itunes:episodeType>trailer</itunes:episodeType>")
+
+      xml =
+        Regex.replace(
+          ~r/<item>.*<\/item>/s,
+          serial,
+          item(1, "<itunes:episode>1</itunes:episode>") <> trailer
+        )
+
+      assert ids(xml) == []
+    end
+
+    test "description length" do
+      long = String.duplicate("a", 4001)
+      assert ids(replace("About the show", long)) == ["apple.description.length"]
+
+      assert ids(replace("About the show", String.duplicate("ä", 2001))) == [
+               "apple.description.length"
              ]
+
+      episode = item(1, "<description>#{String.duplicate("a", 10_001)}</description>")
+      assert ids(replace_items(episode)) == ["apple.description.length"]
+    end
+
+    test "short text values are limited to 255 characters" do
+      assert ids(replace("<title>Show</title>", "<title>#{String.duplicate("a", 256)}</title>")) ==
+               ["apple.short_text.length"]
+    end
+
+    test "block and complete only work with Yes" do
+      assert ids(replace("<language>", "<itunes:block>Yes</itunes:block><language>")) == []
+
+      assert ids(replace("<language>", "<itunes:complete>true</itunes:complete><language>")) ==
+               ["apple.block_complete"]
+    end
+
+    test "episode title, pubDate and explicit" do
+      assert ids(replace("<title>Episode 1</title>", "<description>x</description>")) == [
+               "apple.item.title"
+             ]
+
+      assert ids(replace("<pubDate>Sat, 01 Apr 2023 19:00:00 GMT</pubDate>", "")) == [
+               "apple.item.pubdate"
+             ]
+
+      assert ids(replace("Sat, 01 Apr 2023 19:00:00 GMT", "2023-04-01")) == ["apple.item.pubdate"]
+
+      assert ids(replace_items(item(1, "<itunes:explicit>maybe</itunes:explicit>"))) == [
+               "apple.item.explicit"
+             ]
+    end
+
+    test "podcast:transcript needs url and a supported type" do
+      ok = ~s(<podcast:transcript url="https://example.com/t.vtt" type="text/vtt"/>)
+      assert ids(replace_items(item(1, ok))) == []
+
+      bad = ~s(<podcast:transcript url="https://example.com/t.txt" type="text/plain"/>)
+      assert ids(replace_items(item(1, bad))) == ["apple.item.transcript"]
     end
 
     test "unknown category and wrong subcategory" do
@@ -187,6 +302,29 @@ defmodule CheckMyFeedTest do
 
       assert ids(replace("audio/mpeg", "mp3")) == ["apple.enclosure.type.format"]
       assert ids(replace("audio/mpeg", "audio/ogg")) == ["apple.enclosure.type.supported"]
+      assert ids(replace("audio/mpeg", "audio/mp3")) == ["apple.enclosure.type.supported"]
+    end
+
+    test "ADTS AAC is tolerated with a hint" do
+      xml =
+        replace("https://example.com/1.mp3", "https://example.com/1.aac")
+        |> String.replace("audio/mpeg", "audio/aac")
+
+      {:ok, %{findings: [finding]}} = CheckMyFeed.check(xml)
+      assert finding.rule_id == "apple.enclosure.adts"
+      assert finding.severity == :info
+    end
+
+    test "enclosure url needs a supported file extension" do
+      assert ids(replace("https://example.com/1.mp3", "https://example.com/1.mp3?token=x")) == []
+
+      assert ids(replace("https://example.com/1.mp3", "https://example.com/1.ogg")) == [
+               "apple.enclosure.extension"
+             ]
+
+      assert ids(replace("https://example.com/1.mp3", "https://example.com/stream")) == [
+               "apple.enclosure.extension"
+             ]
     end
 
     test "episode type and numbering values" do

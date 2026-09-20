@@ -1,7 +1,8 @@
 defmodule CheckMyFeed.Rules.Apple do
   @moduledoc """
-  Rules from the Apple Podcasts RSS requirements. Only what can be checked from
-  the feed text alone: no artwork is downloaded, so pixel sizes aren't verified.
+  Rules from the Apple Podcasts RSS requirements ("A Podcaster's Guide to RSS").
+  Only what can be checked from the feed text alone: no artwork is downloaded,
+  so pixel size, colorspace, alpha channel and dpi aren't verified.
 
   Assumes the conventional `itunes:` namespace prefix.
   """
@@ -10,17 +11,45 @@ defmodule CheckMyFeed.Rules.Apple do
   alias CheckMyFeed.Rules.AppleCategories
 
   @requirements "https://podcasters.apple.com/support/823-podcast-requirements"
-  @artwork "https://podcasters.apple.com/support/artwork-requirements"
+  @artwork "https://podcasters.apple.com/artwork-guide"
   @categories "https://podcasters.apple.com/support/1691-apple-podcasts-categories"
   @tags "https://help.apple.com/itc/podcasts_connect/#/itcb54353390"
 
+  @itunes_namespace "http://www.itunes.com/dtds/podcast-1.0.dtd"
   @image_extensions [".jpg", ".jpeg", ".png"]
   @episode_types ["full", "trailer", "bonus"]
-  @media_types ~w(audio/mpeg audio/mp3 audio/x-m4a audio/mp4 audio/aac video/quicktime
-                  video/mp4 video/x-m4v application/pdf application/epub+zip document/x-epub)
+  @show_types ["episodic", "serial"]
+  @media_types ~w(audio/x-m4a audio/mpeg video/quicktime video/mp4 video/x-m4v application/pdf)
+  @media_extensions ~w(.m4a .mp3 .mov .mp4 .m4v .pdf)
+  # Not in Apple's list of supported types, but its audio page accepts AAC in ADTS
+  # ("we recommend the MP4 format over ADTS"), so it is tolerated with a hint.
+  @adts_type "audio/aac"
+  @adts_extension ".aac"
+  @transcript_types ~w(text/vtt application/srt application/x-subrip)
+  @short_text_tags [
+    :title,
+    :"itunes:title",
+    :"itunes:author",
+    :link,
+    :copyright,
+    :generator,
+    :guid
+  ]
+  @channel_description_bytes 4000
+  @item_description_characters 10_000
+  @short_text_characters 255
+  @rfc2822_date ~r/^(?:[A-Za-z]{3},\s*)?\d{1,2}\s+[A-Za-z]{3}\s+\d{2,4}\s+\d{2}:\d{2}(?::\d{2})?\s+(?:[+-]\d{4}|[A-Za-z]{1,5})$/
 
   def rules do
     [
+      rule(
+        "apple.namespace",
+        :error,
+        @tags,
+        "The <rss> element must declare xmlns:itunes=\"#{@itunes_namespace}\" exactly " <>
+          "(case sensitive). Without it Apple Podcasts ignores every itunes: tag.",
+        &namespace/1
+      ),
       rule(
         "apple.channel.image",
         :error,
@@ -33,22 +62,32 @@ defmodule CheckMyFeed.Rules.Apple do
         "apple.channel.image.format",
         :warning,
         @artwork,
-        "Artwork must be a JPEG or PNG image, and the file extension must match. " <>
-          "(Pixel size isn't checked here.)",
-        &channel_image_format/1
+        "Show and episode artwork must be a PNG or JPG image, and the file extension " <>
+          "must match. Apple also wants it square, 1400 to 3000 pixels per side, without " <>
+          "an alpha channel. (Only the extension is checked here, the image isn't downloaded.)",
+        &image_format/1
       ),
       rule(
         "apple.channel.language",
-        :warning,
+        :error,
         @tags,
-        "The channel should declare its <language>, so apps can group and filter shows by language.",
+        "The channel must declare its <language> as an ISO 639 code. Apple Podcasts " <>
+          "fails validation for a missing or invalid language.",
         &channel_language/1
       ),
       rule(
         "apple.channel.category",
-        :warning,
+        :error,
         @categories,
-        "A show should have at least one and at most two <itunes:category> elements.",
+        "A show needs at least one <itunes:category> element.",
+        &channel_category_missing/1
+      ),
+      rule(
+        "apple.channel.category.count",
+        :info,
+        @categories,
+        "Apple Podcasts lists a show in at most two categories and only reads the first " <>
+          "category and subcategory from the feed; any further ones are ignored.",
         &channel_category_count/1
       ),
       rule(
@@ -61,10 +100,40 @@ defmodule CheckMyFeed.Rules.Apple do
       ),
       rule(
         "apple.channel.explicit",
+        :error,
+        @tags,
+        "The channel must have <itunes:explicit> set to true or false (the older yes/no values are deprecated).",
+        &channel_explicit/1
+      ),
+      rule(
+        "apple.channel.type",
         :warning,
         @tags,
-        "The channel should have <itunes:explicit> set to true or false (the older yes/no values are deprecated).",
-        &channel_explicit/1
+        "<itunes:type> must be episodic or serial.",
+        &channel_type/1
+      ),
+      rule(
+        "apple.description.length",
+        :warning,
+        @tags,
+        "A show description may be up to #{@channel_description_bytes} bytes, " <>
+          "an episode description up to #{@item_description_characters} characters.",
+        &description_length/1
+      ),
+      rule(
+        "apple.short_text.length",
+        :warning,
+        @tags,
+        "Tag values such as <title>, <itunes:author> or <link> are limited to " <>
+          "#{@short_text_characters} characters.",
+        &short_text_length/1
+      ),
+      rule(
+        "apple.block_complete",
+        :info,
+        @tags,
+        "<itunes:block> and <itunes:complete> only take effect with the value Yes.",
+        &block_complete/1
       ),
       rule(
         "apple.channel.episodes",
@@ -74,11 +143,34 @@ defmodule CheckMyFeed.Rules.Apple do
         &channel_episodes/1
       ),
       rule(
+        "apple.item.title",
+        :error,
+        @tags,
+        "Every episode needs a <title>, without the episode or season number and " <>
+          "without repeating the show title.",
+        &item_title/1
+      ),
+      rule(
+        "apple.item.pubdate",
+        :info,
+        @tags,
+        "Episodes should have a <pubDate> in RFC 2822 format, e.g. Sat, 01 Apr 2023 19:00:00 GMT.",
+        &item_pubdate/1
+      ),
+      rule(
+        "apple.item.explicit",
+        :warning,
+        @tags,
+        "An episode's <itunes:explicit> must be true or false.",
+        &item_explicit/1
+      ),
+      rule(
         "apple.item.guid",
         :error,
         @requirements,
         "Every episode needs a <guid> that never changes. Apple uses it to tell " <>
-          "episodes apart, so a changing guid re-publishes the episode as a new one.",
+          "episodes apart, so a changing guid re-publishes the episode as a new one. " <>
+          "(Without a guid Apple falls back to the enclosure URL, which then must never change.)",
         &item_guid/1
       ),
       rule(
@@ -110,6 +202,22 @@ defmodule CheckMyFeed.Rules.Apple do
         &enclosure_url/1
       ),
       rule(
+        "apple.enclosure.extension",
+        :warning,
+        @tags,
+        "The enclosure url must end in the full file extension (#{Enum.join(@media_extensions, ", ")}); " <>
+          "Apple uses it to decide whether the content appears in the directory.",
+        &enclosure_extension/1
+      ),
+      rule(
+        "apple.enclosure.adts",
+        :info,
+        @requirements,
+        "AAC in the ADTS format (.aac, audio/aac) is accepted, but Apple recommends AAC " <>
+          "in an MP4 container (.m4a) for efficient streaming and accurate seeking.",
+        &enclosure_adts/1
+      ),
+      rule(
         "apple.enclosure.type.format",
         :error,
         @requirements,
@@ -120,8 +228,8 @@ defmodule CheckMyFeed.Rules.Apple do
         "apple.enclosure.type.supported",
         :warning,
         @requirements,
-        "Apple Podcasts plays MP3, M4A, MP4, M4V and MOV media (plus PDF and EPUB); " <>
-          "other enclosure types are ignored.",
+        "Apple Podcasts supports the enclosure types #{Enum.join(@media_types, ", ")} " <>
+          "(plus AAC in ADTS, audio/aac); other types are ignored.",
         &enclosure_type_supported/1
       ),
       rule(
@@ -139,6 +247,13 @@ defmodule CheckMyFeed.Rules.Apple do
         &item_numbering/1
       ),
       rule(
+        "apple.item.numbering.serial",
+        :error,
+        @tags,
+        "A serial show (<itunes:type>serial) needs an <itunes:episode> number on every full episode.",
+        &item_numbering_serial/1
+      ),
+      rule(
         "apple.item.numbering.duplicates",
         :warning,
         @tags,
@@ -152,6 +267,13 @@ defmodule CheckMyFeed.Rules.Apple do
         "If some full episodes carry an <itunes:episode> number, the others should too, " <>
           "otherwise apps can't order them reliably.",
         &item_numbering_consistency/1
+      ),
+      rule(
+        "apple.item.transcript",
+        :warning,
+        @tags,
+        "A <podcast:transcript> needs a url and a type of #{Enum.join(@transcript_types, ", ")}.",
+        &item_transcript/1
       )
     ]
   end
@@ -175,6 +297,16 @@ defmodule CheckMyFeed.Rules.Apple do
 
   ## Channel
 
+  defp namespace(%Feed{root: root} = feed) do
+    with_channel(feed, fn _channel ->
+      case Feed.attr(root, :"xmlns:itunes") do
+        @itunes_namespace -> []
+        nil -> ["The <rss> element has no xmlns:itunes declaration."]
+        other -> ["xmlns:itunes is #{inspect(other)}, expected #{inspect(@itunes_namespace)}."]
+      end
+    end)
+  end
+
   defp channel_image(feed) do
     with_channel(feed, fn channel ->
       image = Feed.child(channel, :"itunes:image")
@@ -185,18 +317,25 @@ defmodule CheckMyFeed.Rules.Apple do
     end)
   end
 
-  defp channel_image_format(feed) do
+  defp image_format(feed) do
     with_channel(feed, fn channel ->
-      href = Feed.attr(Feed.child(channel, :"itunes:image"), :href)
+      episodes =
+        for {item, index} <- numbered_items(feed),
+            do: {"Item #{index} artwork", Feed.attr(Feed.child(item, :"itunes:image"), :href)}
 
-      with false <- blank?(href),
-           extension when extension != "" <- href |> URI.parse() |> Map.get(:path) |> ext(),
-           false <- extension in @image_extensions do
-        ["Artwork #{href} has the extension #{extension}, expected .jpg, .jpeg or .png."]
-      else
-        _ -> []
-      end
+      [{"Artwork", Feed.attr(Feed.child(channel, :"itunes:image"), :href)} | episodes]
+      |> Enum.flat_map(fn {label, href} -> image_extension_problems(label, href) end)
     end)
+  end
+
+  defp image_extension_problems(label, href) do
+    with false <- blank?(href),
+         extension when extension != "" <- href |> URI.parse() |> Map.get(:path) |> ext(),
+         false <- extension in @image_extensions do
+      ["#{label} #{href} has the extension #{extension}, expected .jpg, .jpeg or .png."]
+    else
+      _ -> []
+    end
   end
 
   defp ext(nil), do: ""
@@ -204,8 +343,24 @@ defmodule CheckMyFeed.Rules.Apple do
 
   defp channel_language(feed) do
     with_channel(feed, fn channel ->
-      if Feed.text(Feed.child(channel, :language)) == nil,
-        do: ["Channel has no <language>."],
+      case Feed.text(Feed.child(channel, :language)) do
+        nil ->
+          ["Channel has no <language>."]
+
+        language ->
+          if language =~ ~r/^[a-z]{2,3}(-[a-z0-9]+)*$/i,
+            do: [],
+            else: [
+              "<language> is #{inspect(language)}, expected an ISO 639 code such as en or de-AT."
+            ]
+      end
+    end)
+  end
+
+  defp channel_category_missing(feed) do
+    with_channel(feed, fn channel ->
+      if Feed.children(channel, :"itunes:category") == [],
+        do: ["Channel has no <itunes:category>."],
         else: []
     end)
   end
@@ -213,8 +368,7 @@ defmodule CheckMyFeed.Rules.Apple do
   defp channel_category_count(feed) do
     with_channel(feed, fn channel ->
       case length(Feed.children(channel, :"itunes:category")) do
-        0 -> ["Channel has no <itunes:category>."]
-        n when n > 2 -> ["Channel has #{n} categories, Apple takes at most two."]
+        n when n > 2 -> ["Channel has #{n} categories, Apple only lists a show in two."]
         _ -> []
       end
     end)
@@ -258,6 +412,77 @@ defmodule CheckMyFeed.Rules.Apple do
     end)
   end
 
+  defp channel_type(feed) do
+    with_channel(feed, fn channel ->
+      case Feed.text(Feed.child(channel, :"itunes:type")) do
+        nil ->
+          []
+
+        type ->
+          if String.downcase(type) in @show_types,
+            do: [],
+            else: ["<itunes:type> is #{inspect(type)}, expected episodic or serial."]
+      end
+    end)
+  end
+
+  defp description_length(feed) do
+    with_channel(feed, fn channel ->
+      show =
+        case Feed.text(Feed.child(channel, :description)) do
+          text when is_binary(text) and byte_size(text) > @channel_description_bytes ->
+            [
+              "Channel <description> is #{byte_size(text)} bytes, the limit is #{@channel_description_bytes}."
+            ]
+
+          _ ->
+            []
+        end
+
+      episodes =
+        for {item, index} <- numbered_items(feed),
+            text = Feed.text(Feed.child(item, :description)),
+            String.length(text) > @item_description_characters,
+            do:
+              "Item #{index}: <description> is #{String.length(text)} characters, the limit is #{@item_description_characters}."
+
+      show ++ episodes
+    end)
+  end
+
+  defp short_text_length(feed) do
+    with_channel(feed, fn channel ->
+      [
+        {"Channel", channel}
+        | for({item, index} <- numbered_items(feed), do: {"Item #{index}", item})
+      ]
+      |> Enum.flat_map(fn {label, parent} ->
+        for tag <- @short_text_tags,
+            node <- Feed.children(parent, tag),
+            text = Feed.text(node),
+            String.length(text) > @short_text_characters,
+            do:
+              "#{label}: <#{tag}> is #{String.length(text)} characters, the limit is #{@short_text_characters}."
+      end)
+    end)
+  end
+
+  defp block_complete(feed) do
+    with_channel(feed, fn channel ->
+      [
+        {"Channel", channel}
+        | for({item, index} <- numbered_items(feed), do: {"Item #{index}", item})
+      ]
+      |> Enum.flat_map(fn {label, parent} ->
+        for tag <- [:"itunes:block", :"itunes:complete"],
+            node <- Feed.children(parent, tag),
+            value = Feed.text(node),
+            String.downcase(value) not in ["yes", "no"],
+            do: "#{label}: <#{tag}> is #{inspect(value)}, only Yes has an effect."
+      end)
+    end)
+  end
+
   defp channel_episodes(feed) do
     with_channel(feed, fn _channel ->
       if feed.items == [], do: ["The feed has no episodes."], else: []
@@ -265,6 +490,34 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   ## Items
+
+  defp item_title(feed) do
+    for {item, index} <- numbered_items(feed),
+        Feed.text(Feed.child(item, :title)) == nil,
+        do: "Item #{index} has no <title>."
+  end
+
+  defp item_pubdate(feed) do
+    for {item, index} <- numbered_items(feed),
+        detail <- pubdate_problem(index, Feed.text(Feed.child(item, :pubDate))),
+        do: detail
+  end
+
+  defp pubdate_problem(index, nil), do: ["Item #{index} has no <pubDate>."]
+
+  defp pubdate_problem(index, date) do
+    if date =~ @rfc2822_date,
+      do: [],
+      else: ["Item #{index}: <pubDate> #{inspect(date)} is not in RFC 2822 format."]
+  end
+
+  defp item_explicit(feed) do
+    for {item, index} <- numbered_items(feed),
+        value = Feed.text(Feed.child(item, :"itunes:explicit")),
+        String.downcase(value) not in ["true", "false"],
+        do:
+          "Item #{index}: <itunes:explicit> is #{inspect(value)}, expected \"true\" or \"false\"."
+  end
 
   defp item_guid(feed) do
     for {item, index} <- numbered_items(feed),
@@ -338,6 +591,25 @@ defmodule CheckMyFeed.Rules.Apple do
     |> Enum.reject(&is_nil/1)
   end
 
+  defp enclosure_extension(feed) do
+    for {enclosure, index} <- enclosures(feed),
+        url = Feed.attr(enclosure, :url),
+        not blank?(url),
+        extension = url |> URI.parse() |> Map.get(:path) |> ext(),
+        extension not in [@adts_extension | @media_extensions],
+        do:
+          "Item #{index}: enclosure url #{inspect(url)} " <>
+            if(extension == "", do: "has no file extension.", else: "ends in #{extension}.")
+  end
+
+  defp enclosure_adts(feed) do
+    for {enclosure, index} <- enclosures(feed),
+        type = String.downcase(Feed.attr(enclosure, :type) || ""),
+        extension = (Feed.attr(enclosure, :url) || "") |> URI.parse() |> Map.get(:path) |> ext(),
+        type == @adts_type or extension == @adts_extension,
+        do: "Item #{index}: the enclosure looks like ADTS AAC."
+  end
+
   defp enclosure_type_format(feed) do
     for {enclosure, index} <- enclosures(feed),
         type = Feed.attr(enclosure, :type),
@@ -350,7 +622,7 @@ defmodule CheckMyFeed.Rules.Apple do
     for {enclosure, index} <- enclosures(feed),
         type = Feed.attr(enclosure, :type),
         not blank?(type),
-        String.downcase(type) not in @media_types,
+        String.downcase(type) not in [@adts_type | @media_types],
         type =~ ~r/\//,
         do: "Item #{index}: enclosure type #{inspect(type)} is not one Apple Podcasts plays."
   end
@@ -369,6 +641,43 @@ defmodule CheckMyFeed.Rules.Apple do
         value = Feed.text(Feed.child(item, tag)),
         not (value =~ ~r/^[1-9]\d*$/),
         do: "Item #{index}: <#{tag}> is #{inspect(value)}, expected a positive whole number."
+  end
+
+  defp item_numbering_serial(feed) do
+    with_channel(feed, fn channel ->
+      if String.downcase(Feed.text(Feed.child(channel, :"itunes:type")) || "") == "serial" do
+        for {item, index} <- full_episodes(feed),
+            Feed.text(Feed.child(item, :"itunes:episode")) == nil,
+            do: "Item #{index} has no <itunes:episode>."
+      else
+        []
+      end
+    end)
+  end
+
+  defp item_transcript(feed) do
+    for {item, index} <- numbered_items(feed),
+        transcript <- Feed.children(item, :"podcast:transcript"),
+        detail <- transcript_problems(index, transcript),
+        do: detail
+  end
+
+  defp transcript_problems(index, transcript) do
+    type = Feed.attr(transcript, :type)
+
+    [
+      if(blank?(Feed.attr(transcript, :url)),
+        do: "Item #{index}: <podcast:transcript> has no url.",
+        else: nil
+      ),
+      if(type not in @transcript_types,
+        do:
+          "Item #{index}: <podcast:transcript> type is #{inspect(type)}, expected " <>
+            Enum.join(@transcript_types, ", ") <> ".",
+        else: nil
+      )
+    ]
+    |> Enum.reject(&is_nil/1)
   end
 
   # Trailers and bonus episodes are allowed to reuse or skip numbers.
