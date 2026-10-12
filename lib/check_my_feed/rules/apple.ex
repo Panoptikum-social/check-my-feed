@@ -290,8 +290,13 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   # Without a channel there is nothing to check; rss2.channel reports that.
-  defp with_channel(%Feed{channel: nil}, _fun), do: []
+  defp with_channel(%Feed{channel: nil}, _fun), do: :not_applicable
   defp with_channel(%Feed{channel: channel}, fun), do: fun.(channel)
+
+  # A rule with nothing to look at (no episodes, an optional tag that isn't
+  # there, ...) is not applicable rather than passed.
+  defp if_any([], _fun), do: :not_applicable
+  defp if_any(things, fun), do: fun.(things)
 
   defp numbered_items(%Feed{items: items}), do: Enum.with_index(items, 1)
 
@@ -324,7 +329,8 @@ defmodule CheckMyFeed.Rules.Apple do
             do: {"Item #{index} artwork", Feed.attr(Feed.child(item, :"itunes:image"), :href)}
 
       [{"Artwork", Feed.attr(Feed.child(channel, :"itunes:image"), :href)} | episodes]
-      |> Enum.flat_map(fn {label, href} -> image_extension_problems(label, href) end)
+      |> Enum.reject(fn {_label, href} -> blank?(href) end)
+      |> if_any(&Enum.flat_map(&1, fn {label, href} -> image_extension_problems(label, href) end))
     end)
   end
 
@@ -368,6 +374,7 @@ defmodule CheckMyFeed.Rules.Apple do
   defp channel_category_count(feed) do
     with_channel(feed, fn channel ->
       case length(Feed.children(channel, :"itunes:category")) do
+        0 -> :not_applicable
         n when n > 2 -> ["Channel has #{n} categories, Apple only lists a show in two."]
         _ -> []
       end
@@ -378,10 +385,12 @@ defmodule CheckMyFeed.Rules.Apple do
     with_channel(feed, fn channel ->
       taxonomy = AppleCategories.all()
 
-      for category <- Feed.children(channel, :"itunes:category"),
-          name = Feed.attr(category, :text),
-          detail <- category_problems(taxonomy, name, category),
-          do: detail
+      if_any(Feed.children(channel, :"itunes:category"), fn categories ->
+        for category <- categories,
+            name = Feed.attr(category, :text),
+            detail <- category_problems(taxonomy, name, category),
+            do: detail
+      end)
     end)
   end
 
@@ -416,7 +425,7 @@ defmodule CheckMyFeed.Rules.Apple do
     with_channel(feed, fn channel ->
       case Feed.text(Feed.child(channel, :"itunes:type")) do
         nil ->
-          []
+          :not_applicable
 
         type ->
           if String.downcase(type) in @show_types,
@@ -428,25 +437,29 @@ defmodule CheckMyFeed.Rules.Apple do
 
   defp description_length(feed) do
     with_channel(feed, fn channel ->
-      show =
-        case Feed.text(Feed.child(channel, :description)) do
-          text when is_binary(text) and byte_size(text) > @channel_description_bytes ->
-            [
-              "Channel <description> is #{byte_size(text)} bytes, the limit is #{@channel_description_bytes}."
-            ]
-
-          _ ->
-            []
-        end
+      show = Feed.text(Feed.child(channel, :description))
 
       episodes =
         for {item, index} <- numbered_items(feed),
             text = Feed.text(Feed.child(item, :description)),
-            String.length(text) > @item_description_characters,
-            do:
-              "Item #{index}: <description> is #{String.length(text)} characters, the limit is #{@item_description_characters}."
+            do: {index, text}
 
-      show ++ episodes
+      if show == nil and episodes == [] do
+        :not_applicable
+      else
+        show_problems =
+          if show && byte_size(show) > @channel_description_bytes,
+            do: [
+              "Channel <description> is #{byte_size(show)} bytes, the limit is #{@channel_description_bytes}."
+            ],
+            else: []
+
+        show_problems ++
+          for {index, text} <- episodes,
+              String.length(text) > @item_description_characters,
+              do:
+                "Item #{index}: <description> is #{String.length(text)} characters, the limit is #{@item_description_characters}."
+      end
     end)
   end
 
@@ -469,14 +482,20 @@ defmodule CheckMyFeed.Rules.Apple do
 
   defp block_complete(feed) do
     with_channel(feed, fn channel ->
-      [
+      parents = [
         {"Channel", channel}
         | for({item, index} <- numbered_items(feed), do: {"Item #{index}", item})
       ]
-      |> Enum.flat_map(fn {label, parent} ->
-        for tag <- [:"itunes:block", :"itunes:complete"],
+
+      values =
+        for {label, parent} <- parents,
+            tag <- [:"itunes:block", :"itunes:complete"],
             node <- Feed.children(parent, tag),
             value = Feed.text(node),
+            do: {label, tag, value}
+
+      if_any(values, fn values ->
+        for {label, tag, value} <- values,
             String.downcase(value) not in ["yes", "no"],
             do: "#{label}: <#{tag}> is #{inspect(value)}, only Yes has an effect."
       end)
@@ -492,15 +511,19 @@ defmodule CheckMyFeed.Rules.Apple do
   ## Items
 
   defp item_title(feed) do
-    for {item, index} <- numbered_items(feed),
-        Feed.text(Feed.child(item, :title)) == nil,
-        do: "Item #{index} has no <title>."
+    if_any(numbered_items(feed), fn items ->
+      for {item, index} <- items,
+          Feed.text(Feed.child(item, :title)) == nil,
+          do: "Item #{index} has no <title>."
+    end)
   end
 
   defp item_pubdate(feed) do
-    for {item, index} <- numbered_items(feed),
-        detail <- pubdate_problem(index, Feed.text(Feed.child(item, :pubDate))),
-        do: detail
+    if_any(numbered_items(feed), fn items ->
+      for {item, index} <- items,
+          detail <- pubdate_problem(index, Feed.text(Feed.child(item, :pubDate))),
+          do: detail
+    end)
   end
 
   defp pubdate_problem(index, nil), do: ["Item #{index} has no <pubDate>."]
@@ -512,39 +535,57 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   defp item_explicit(feed) do
-    for {item, index} <- numbered_items(feed),
-        value = Feed.text(Feed.child(item, :"itunes:explicit")),
-        String.downcase(value) not in ["true", "false"],
-        do:
-          "Item #{index}: <itunes:explicit> is #{inspect(value)}, expected \"true\" or \"false\"."
+    values =
+      for {item, index} <- numbered_items(feed),
+          value = Feed.text(Feed.child(item, :"itunes:explicit")),
+          do: {index, value}
+
+    if_any(values, fn values ->
+      for {index, value} <- values,
+          String.downcase(value) not in ["true", "false"],
+          do:
+            "Item #{index}: <itunes:explicit> is #{inspect(value)}, expected \"true\" or \"false\"."
+    end)
   end
 
   defp item_guid(feed) do
-    for {item, index} <- numbered_items(feed),
-        Feed.text(Feed.child(item, :guid)) == nil,
-        do: "Item #{index} has no <guid>."
+    if_any(numbered_items(feed), fn items ->
+      for {item, index} <- items,
+          Feed.text(Feed.child(item, :guid)) == nil,
+          do: "Item #{index} has no <guid>."
+    end)
   end
 
   defp item_guid_unique(feed) do
-    feed
-    |> numbered_items()
-    |> Enum.flat_map(fn {item, index} ->
-      case Feed.text(Feed.child(item, :guid)) do
-        nil -> []
-        guid -> [{guid, index}]
-      end
-    end)
-    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
-    |> Enum.filter(fn {_guid, indexes} -> length(indexes) > 1 end)
-    |> Enum.map(fn {guid, indexes} ->
-      "The guid #{inspect(guid)} is used by items #{Enum.join(indexes, ", ")}."
-    end)
+    guids =
+      for {item, index} <- numbered_items(feed),
+          guid = Feed.text(Feed.child(item, :guid)),
+          do: {guid, index}
+
+    # uniqueness needs at least two guids to compare
+    case guids do
+      [] ->
+        :not_applicable
+
+      [_one] ->
+        :not_applicable
+
+      guids ->
+        guids
+        |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+        |> Enum.filter(fn {_guid, indexes} -> length(indexes) > 1 end)
+        |> Enum.map(fn {guid, indexes} ->
+          "The guid #{inspect(guid)} is used by items #{Enum.join(indexes, ", ")}."
+        end)
+    end
   end
 
   defp item_enclosure(feed) do
-    for {item, index} <- numbered_items(feed),
-        detail <- enclosure_count_problem(index, length(Feed.children(item, :enclosure))),
-        do: detail
+    if_any(numbered_items(feed), fn items ->
+      for {item, index} <- items,
+          detail <- enclosure_count_problem(index, length(Feed.children(item, :enclosure))),
+          do: detail
+    end)
   end
 
   defp enclosure_count_problem(_index, 1), do: []
@@ -560,19 +601,23 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   defp enclosure_length(feed) do
-    for {enclosure, index} <- enclosures(feed),
-        length = Feed.attr(enclosure, :length),
-        not blank?(length),
-        not (length =~ ~r/^\d+$/),
-        do: "Item #{index}: enclosure length #{inspect(length)} is not a whole number."
+    if_any(enclosures(feed), fn enclosures ->
+      for {enclosure, index} <- enclosures,
+          length = Feed.attr(enclosure, :length),
+          not blank?(length),
+          not (length =~ ~r/^\d+$/),
+          do: "Item #{index}: enclosure length #{inspect(length)} is not a whole number."
+    end)
   end
 
   defp enclosure_url(feed) do
-    for {enclosure, index} <- enclosures(feed),
-        url = Feed.attr(enclosure, :url),
-        not blank?(url),
-        detail <- url_problems(url, index),
-        do: detail
+    if_any(enclosures(feed), fn enclosures ->
+      for {enclosure, index} <- enclosures,
+          url = Feed.attr(enclosure, :url),
+          not blank?(url),
+          detail <- url_problems(url, index),
+          do: detail
+    end)
   end
 
   defp url_problems(url, index) do
@@ -592,55 +637,75 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   defp enclosure_extension(feed) do
-    for {enclosure, index} <- enclosures(feed),
-        url = Feed.attr(enclosure, :url),
-        not blank?(url),
-        extension = url |> URI.parse() |> Map.get(:path) |> ext(),
-        extension not in [@adts_extension | @media_extensions],
-        do:
-          "Item #{index}: enclosure url #{inspect(url)} " <>
-            if(extension == "", do: "has no file extension.", else: "ends in #{extension}.")
+    if_any(enclosures(feed), fn enclosures ->
+      for {enclosure, index} <- enclosures,
+          url = Feed.attr(enclosure, :url),
+          not blank?(url),
+          extension = url |> URI.parse() |> Map.get(:path) |> ext(),
+          extension not in [@adts_extension | @media_extensions],
+          do:
+            "Item #{index}: enclosure url #{inspect(url)} " <>
+              if(extension == "", do: "has no file extension.", else: "ends in #{extension}.")
+    end)
   end
 
   defp enclosure_adts(feed) do
-    for {enclosure, index} <- enclosures(feed),
-        type = String.downcase(Feed.attr(enclosure, :type) || ""),
-        extension = (Feed.attr(enclosure, :url) || "") |> URI.parse() |> Map.get(:path) |> ext(),
-        type == @adts_type or extension == @adts_extension,
-        do: "Item #{index}: the enclosure looks like ADTS AAC."
+    if_any(enclosures(feed), fn enclosures ->
+      for {enclosure, index} <- enclosures,
+          type = String.downcase(Feed.attr(enclosure, :type) || ""),
+          extension = (Feed.attr(enclosure, :url) || "") |> URI.parse() |> Map.get(:path) |> ext(),
+          type == @adts_type or extension == @adts_extension,
+          do: "Item #{index}: the enclosure looks like ADTS AAC."
+    end)
   end
 
   defp enclosure_type_format(feed) do
-    for {enclosure, index} <- enclosures(feed),
-        type = Feed.attr(enclosure, :type),
-        not blank?(type),
-        not (type =~ ~r/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i),
-        do: "Item #{index}: enclosure type #{inspect(type)} is not a MIME type."
+    if_any(enclosures(feed), fn enclosures ->
+      for {enclosure, index} <- enclosures,
+          type = Feed.attr(enclosure, :type),
+          not blank?(type),
+          not (type =~ ~r/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i),
+          do: "Item #{index}: enclosure type #{inspect(type)} is not a MIME type."
+    end)
   end
 
   defp enclosure_type_supported(feed) do
-    for {enclosure, index} <- enclosures(feed),
-        type = Feed.attr(enclosure, :type),
-        not blank?(type),
-        String.downcase(type) not in [@adts_type | @media_types],
-        type =~ ~r/\//,
-        do: "Item #{index}: enclosure type #{inspect(type)} is not one Apple Podcasts plays."
+    if_any(enclosures(feed), fn enclosures ->
+      for {enclosure, index} <- enclosures,
+          type = Feed.attr(enclosure, :type),
+          not blank?(type),
+          String.downcase(type) not in [@adts_type | @media_types],
+          type =~ ~r/\//,
+          do: "Item #{index}: enclosure type #{inspect(type)} is not one Apple Podcasts plays."
+    end)
   end
 
   defp item_episode_type(feed) do
-    for {item, index} <- numbered_items(feed),
-        type = Feed.text(Feed.child(item, :"itunes:episodeType")),
-        type not in @episode_types,
-        do:
-          "Item #{index}: <itunes:episodeType> is #{inspect(type)}, expected full, trailer or bonus."
+    types =
+      for {item, index} <- numbered_items(feed),
+          type = Feed.text(Feed.child(item, :"itunes:episodeType")),
+          do: {index, type}
+
+    if_any(types, fn types ->
+      for {index, type} <- types,
+          type not in @episode_types,
+          do:
+            "Item #{index}: <itunes:episodeType> is #{inspect(type)}, expected full, trailer or bonus."
+    end)
   end
 
   defp item_numbering(feed) do
-    for {item, index} <- numbered_items(feed),
-        tag <- [:"itunes:episode", :"itunes:season"],
-        value = Feed.text(Feed.child(item, tag)),
-        not (value =~ ~r/^[1-9]\d*$/),
-        do: "Item #{index}: <#{tag}> is #{inspect(value)}, expected a positive whole number."
+    values =
+      for {item, index} <- numbered_items(feed),
+          tag <- [:"itunes:episode", :"itunes:season"],
+          value = Feed.text(Feed.child(item, tag)),
+          do: {index, tag, value}
+
+    if_any(values, fn values ->
+      for {index, tag, value} <- values,
+          not (value =~ ~r/^[1-9]\d*$/),
+          do: "Item #{index}: <#{tag}> is #{inspect(value)}, expected a positive whole number."
+    end)
   end
 
   defp item_numbering_serial(feed) do
@@ -650,16 +715,22 @@ defmodule CheckMyFeed.Rules.Apple do
             Feed.text(Feed.child(item, :"itunes:episode")) == nil,
             do: "Item #{index} has no <itunes:episode>."
       else
-        []
+        :not_applicable
       end
     end)
   end
 
   defp item_transcript(feed) do
-    for {item, index} <- numbered_items(feed),
-        transcript <- Feed.children(item, :"podcast:transcript"),
-        detail <- transcript_problems(index, transcript),
-        do: detail
+    transcripts =
+      for {item, index} <- numbered_items(feed),
+          transcript <- Feed.children(item, :"podcast:transcript"),
+          do: {index, transcript}
+
+    if_any(transcripts, fn transcripts ->
+      for {index, transcript} <- transcripts,
+          detail <- transcript_problems(index, transcript),
+          do: detail
+    end)
   end
 
   defp transcript_problems(index, transcript) do
@@ -688,20 +759,30 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   defp item_numbering_duplicates(feed) do
-    feed
-    |> full_episodes()
-    |> Enum.flat_map(fn {item, index} ->
-      case Feed.text(Feed.child(item, :"itunes:episode")) do
-        nil -> []
-        episode -> [{{Feed.text(Feed.child(item, :"itunes:season")), episode}, index}]
-      end
-    end)
-    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
-    |> Enum.filter(fn {_key, indexes} -> length(indexes) > 1 end)
-    |> Enum.map(fn {{season, episode}, indexes} ->
-      where = if season, do: "season #{season}, episode #{episode}", else: "episode #{episode}"
-      "Items #{Enum.join(indexes, ", ")} all claim #{where}."
-    end)
+    numbers =
+      for {item, index} <- full_episodes(feed),
+          episode = Feed.text(Feed.child(item, :"itunes:episode")),
+          do: {{Feed.text(Feed.child(item, :"itunes:season")), episode}, index}
+
+    # duplicates need at least two numbered episodes to compare
+    case numbers do
+      [] ->
+        :not_applicable
+
+      [_one] ->
+        :not_applicable
+
+      numbers ->
+        numbers
+        |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+        |> Enum.filter(fn {_key, indexes} -> length(indexes) > 1 end)
+        |> Enum.map(fn {{season, episode}, indexes} ->
+          where =
+            if season, do: "season #{season}, episode #{episode}", else: "episode #{episode}"
+
+          "Items #{Enum.join(indexes, ", ")} all claim #{where}."
+        end)
+    end
   end
 
   defp item_numbering_consistency(feed) do
@@ -712,16 +793,21 @@ defmodule CheckMyFeed.Rules.Apple do
         Feed.text(Feed.child(item, :"itunes:episode")) != nil
       end)
 
-    if numbered != [] and unnumbered != [] do
-      indexes = unnumbered |> Enum.map(&elem(&1, 1)) |> Enum.take(5) |> Enum.join(", ")
-      more = if length(unnumbered) > 5, do: " and #{length(unnumbered) - 5} more", else: ""
+    cond do
+      numbered == [] ->
+        :not_applicable
 
-      [
-        "#{length(numbered)} full episodes have <itunes:episode>, #{length(unnumbered)} " <>
-          "don't (items #{indexes}#{more})."
-      ]
-    else
-      []
+      unnumbered == [] ->
+        []
+
+      true ->
+        indexes = unnumbered |> Enum.map(&elem(&1, 1)) |> Enum.take(5) |> Enum.join(", ")
+        more = if length(unnumbered) > 5, do: " and #{length(unnumbered) - 5} more", else: ""
+
+        [
+          "#{length(numbered)} full episodes have <itunes:episode>, #{length(unnumbered)} " <>
+            "don't (items #{indexes}#{more})."
+        ]
     end
   end
 

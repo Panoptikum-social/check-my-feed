@@ -31,6 +31,10 @@ end
 
 # rules that were checked and passed
 Enum.map(report.passed, & &1.id)
+
+# rules that had nothing to check, e.g. the enclosure rules on a feed
+# without episodes, or the rule for an optional tag the feed doesn't use
+Enum.map(report.not_applicable, & &1.id)
 ```
 
 `CheckMyFeed.check/1` returns `{:error, {:invalid_xml, reason}}` if the

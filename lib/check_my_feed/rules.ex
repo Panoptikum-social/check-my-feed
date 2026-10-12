@@ -7,15 +7,21 @@ defmodule CheckMyFeed.Rules do
   def all, do: Rss2.rules() ++ Apple.rules()
 
   def run(%Rule{} = rule, feed) do
-    for detail <- rule.check.(feed) do
-      %Finding{
-        rule_id: rule.id,
-        standard: rule.standard,
-        severity: rule.severity,
-        description: rule.description,
-        spec_url: rule.spec_url,
-        detail: detail
-      }
+    case rule.check.(feed) do
+      :not_applicable ->
+        :not_applicable
+
+      details ->
+        for detail <- details do
+          %Finding{
+            rule_id: rule.id,
+            standard: rule.standard,
+            severity: rule.severity,
+            description: rule.description,
+            spec_url: rule.spec_url,
+            detail: detail
+          }
+        end
     end
   end
 end

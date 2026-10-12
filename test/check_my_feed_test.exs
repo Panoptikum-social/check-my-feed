@@ -28,10 +28,46 @@ defmodule CheckMyFeedTest do
     Enum.map(report.findings, & &1.rule_id)
   end
 
-  test "a valid feed has no findings and passes every rule" do
+  defp rule_ids(rules), do: Enum.map(rules, & &1.id)
+
+  test "a valid feed has no findings, every rule passes or has nothing to check" do
     assert {:ok, report} = CheckMyFeed.check(@valid)
     assert report.findings == []
-    assert length(report.passed) == length(CheckMyFeed.Rules.all())
+
+    assert Enum.sort(rule_ids(report.passed) ++ rule_ids(report.not_applicable)) ==
+             Enum.sort(rule_ids(CheckMyFeed.Rules.all()))
+
+    assert "rss2.root" in rule_ids(report.passed)
+    # no <itunes:type> in the feed
+    assert "apple.channel.type" in rule_ids(report.not_applicable)
+  end
+
+  test "an optional tag that is there makes its rule applicable" do
+    xml = String.replace(@valid, "<language>", "<itunes:type>episodic</itunes:type><language>")
+    {:ok, report} = CheckMyFeed.check(xml)
+    assert "apple.channel.type" in rule_ids(report.passed)
+    refute "apple.channel.type" in rule_ids(report.not_applicable)
+  end
+
+  test "episode and enclosure rules have nothing to check in a feed without episodes" do
+    xml = Regex.replace(~r/<item>.*<\/item>/s, @valid, "")
+    {:ok, report} = CheckMyFeed.check(xml)
+
+    assert Enum.map(report.findings, & &1.rule_id) == ["apple.channel.episodes"]
+
+    for id <-
+          ["rss2.enclosure", "rss2.item.title_or_description", "apple.item.title"] ++
+            ["apple.item.guid", "apple.enclosure.length", "apple.item.numbering.consistency"] do
+      assert id in rule_ids(report.not_applicable)
+      refute id in rule_ids(report.passed)
+    end
+  end
+
+  test "channel rules have nothing to check without a channel" do
+    {:ok, report} = CheckMyFeed.check(~s(<rss version="2.0"></rss>))
+    assert Enum.map(report.findings, & &1.rule_id) == ["rss2.channel"]
+    assert "rss2.channel.required" in rule_ids(report.not_applicable)
+    assert "apple.channel.image" in rule_ids(report.not_applicable)
   end
 
   test "a failing rule is not listed as passed" do

@@ -12,9 +12,10 @@ defmodule CheckMyFeed do
   @doc """
   Runs all rules against `xml`.
 
-  Returns `{:ok, %CheckMyFeed.Report{}}` with the `findings` (problems) and the
-  `passed` rules, or `{:error, {:invalid_xml, reason}}` if the document can't
-  be parsed at all.
+  Returns `{:ok, %CheckMyFeed.Report{}}` with the `findings` (problems), the
+  `passed` rules and the `not_applicable` ones (nothing in the feed for them to
+  check), or `{:error, {:invalid_xml, reason}}` if the document can't be parsed
+  at all.
   """
   def check(xml) when is_binary(xml) do
     with {:ok, feed} <- Feed.parse(xml) do
@@ -22,8 +23,10 @@ defmodule CheckMyFeed do
 
       {:ok,
        %Report{
-         findings: Enum.flat_map(results, fn {_rule, findings} -> findings end),
-         passed: for({rule, []} <- results, do: rule)
+         findings:
+           for({_rule, details} when is_list(details) <- results, finding <- details, do: finding),
+         passed: for({rule, []} <- results, do: rule),
+         not_applicable: for({rule, :not_applicable} <- results, do: rule)
        }}
     end
   end

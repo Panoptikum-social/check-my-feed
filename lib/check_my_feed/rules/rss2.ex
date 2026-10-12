@@ -60,15 +60,19 @@ defmodule CheckMyFeed.Rules.Rss2 do
   end
 
   defp channel(%Feed{root: %{name: :rss}, channel: nil}), do: ["No <channel> inside <rss>."]
-  defp channel(_feed), do: []
+  defp channel(%Feed{root: %{name: :rss}}), do: []
+  # not an <rss> document at all, rss2.root reports that
+  defp channel(_feed), do: :not_applicable
 
-  defp channel_required(%Feed{channel: nil}), do: []
+  defp channel_required(%Feed{channel: nil}), do: :not_applicable
 
   defp channel_required(%Feed{channel: channel}) do
     for name <- [:title, :link, :description],
         Feed.text(Feed.child(channel, name)) == nil,
         do: "Channel has no <#{name}> (or it is empty)."
   end
+
+  defp item_title_or_description(%Feed{items: []}), do: :not_applicable
 
   defp item_title_or_description(%Feed{items: items}) do
     for {item, index} <- Enum.with_index(items, 1),
@@ -78,11 +82,19 @@ defmodule CheckMyFeed.Rules.Rss2 do
   end
 
   defp enclosure(%Feed{items: items}) do
-    for {item, index} <- Enum.with_index(items, 1),
-        enclosure <- Feed.children(item, :enclosure),
-        key <- [:url, :length, :type],
-        blank?(Feed.attr(enclosure, key)),
-        do: "Item #{index}: <enclosure> is missing the #{key} attribute."
+    enclosures =
+      for {item, index} <- Enum.with_index(items, 1),
+          enclosure <- Feed.children(item, :enclosure),
+          do: {enclosure, index}
+
+    if enclosures == [] do
+      :not_applicable
+    else
+      for {enclosure, index} <- enclosures,
+          key <- [:url, :length, :type],
+          blank?(Feed.attr(enclosure, key)),
+          do: "Item #{index}: <enclosure> is missing the #{key} attribute."
+    end
   end
 
   defp blank?(value), do: value in [nil, ""]
