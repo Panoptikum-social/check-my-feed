@@ -55,9 +55,17 @@ defmodule CheckMyFeed do
       feed_type: "audio/mpeg", result: result}]` where result is
       `{:ok, %{status: 200, length: 123, type: "audio/mpeg"}}` (length and
       type `nil` if the server doesn't say) or `{:error, reason}`.
+    * `:audio` - `[%{label: "Item 1", url: url, result: result}]` where result
+      is `{:ok, %{codec: "mp3", container: "mp3", sample_rate: 44100,
+      channels: 2, bit_rate: 128000, loudness: -16.2, true_peak: -1.4,
+      seconds: 62.0}}` (from the first part of the file; any value may be
+      `nil`), `{:error, :index_at_end}` for an MP4 file that can't be read
+      from its start, or `{:error, reason}`.
+
+  Only the rules for the keys present in `probes` run.
   """
   def check_probes(probes) when is_map(probes) do
-    results = for rule <- Rules.Probes.rules(), do: {rule, Rules.run(rule, probes)}
+    results = for rule <- Rules.Probes.rules_for(probes), do: {rule, Rules.run(rule, probes)}
     {:ok, report(results)}
   end
 

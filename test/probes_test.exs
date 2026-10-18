@@ -50,10 +50,14 @@ defmodule CheckMyFeed.ProbesTest do
     assert "apple.artwork.size" in Enum.map(report.passed, & &1.id)
   end
 
-  test "nothing probed means every probe rule is not applicable" do
-    assert {:ok, report} = CheckMyFeed.check_probes(%{})
-    assert report.findings == [] and report.passed == []
-    assert length(report.not_applicable) == length(CheckMyFeed.Rules.Probes.rules())
+  test "only the rules for what was probed run" do
+    assert {:ok, %{findings: [], passed: [], not_applicable: []}} = CheckMyFeed.check_probes(%{})
+
+    {:ok, report} = CheckMyFeed.check_probes(%{artwork: []})
+    ids = Enum.map(report.not_applicable, & &1.id)
+    assert "apple.artwork.size" in ids
+    refute Enum.any?(ids, &String.starts_with?(&1, "apple.audio."))
+    refute Enum.any?(ids, &String.starts_with?(&1, "rss2.enclosure."))
   end
 
   test "probe rules aren't part of the feed text check" do
@@ -133,6 +137,69 @@ defmodule CheckMyFeed.ProbesTest do
              ) == []
 
       assert ids(enclosure({:ok, %{status: 200, length: nil, type: nil}})) == []
+    end
+  end
+
+  describe "audio" do
+    @good_audio %{
+      codec: "aac",
+      container: "mp4",
+      sample_rate: 44_100,
+      channels: 2,
+      bit_rate: 128_000,
+      loudness: -16.3,
+      true_peak: -1.5,
+      seconds: 62.0
+    }
+
+    defp audio(result),
+      do: %{audio: [%{label: "“Episode 1”", url: "https://example.com/1.m4a", result: result}]}
+
+    test "good AAC in MP4 has no findings" do
+      assert {:ok, report} = CheckMyFeed.check_probes(audio({:ok, @good_audio}))
+      assert report.findings == []
+      assert Enum.all?(report.passed, &String.starts_with?(&1.id, "apple.audio."))
+    end
+
+    test "download errors and an MP4 index at the end" do
+      assert ids(audio({:error, "HTTP 404"})) == ["apple.audio.download"]
+      assert ids(audio({:error, :index_at_end})) == ["apple.audio.streamable"]
+    end
+
+    test "format and the AAC recommendation" do
+      assert ids(audio({:ok, %{@good_audio | codec: "opus"}})) == ["apple.audio.format"]
+
+      assert ids(audio({:ok, %{@good_audio | codec: "mp3", container: "mp3"}})) == [
+               "apple.audio.aac"
+             ]
+
+      assert ids(audio({:ok, %{@good_audio | container: "adts"}})) == ["apple.audio.aac"]
+    end
+
+    test "sample rate and bit rate by channels" do
+      assert ids(audio({:ok, %{@good_audio | sample_rate: 32_000}})) == [
+               "apple.audio.sample_rate"
+             ]
+
+      assert ids(audio({:ok, %{@good_audio | bit_rate: 320_000}})) == ["apple.audio.bit_rate"]
+      assert ids(audio({:ok, %{@good_audio | channels: 1, bit_rate: 96_000}})) == []
+
+      assert ids(audio({:ok, %{@good_audio | channels: 1, bit_rate: 160_000}})) == [
+               "apple.audio.bit_rate"
+             ]
+
+      assert ids(audio({:ok, %{@good_audio | sample_rate: 24_000, bit_rate: 96_000}})) == []
+    end
+
+    test "loudness and true peak, measured on the first seconds" do
+      assert details(audio({:ok, %{@good_audio | loudness: -20.04}})) == [
+               "“Episode 1” measures -20.0 LKFS (on the first 62 seconds)."
+             ]
+
+      assert ids(audio({:ok, %{@good_audio | true_peak: -0.2}})) == ["apple.audio.true_peak"]
+
+      assert ids(audio({:ok, %{@good_audio | loudness: nil, true_peak: nil, bit_rate: nil}})) ==
+               []
     end
   end
 end

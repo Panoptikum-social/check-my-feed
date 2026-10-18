@@ -4,20 +4,53 @@ defmodule CheckMyFeed.Rules.Probes do
   takes: the library itself still downloads nothing. See
   `CheckMyFeed.check_probes/1` for the shape of the measurements.
 
-  The artwork rules come from Apple's artwork guide, the enclosure rules
-  from RSS 2.0 (length is the file size in bytes, type its MIME type).
+  The artwork and audio rules come from Apple's artwork guide and audio
+  requirements, the enclosure rules from RSS 2.0 (length is the file size in
+  bytes, type its MIME type).
+
+  Only the rules for what was probed run: each rule belongs to one key of the
+  probes map (`:artwork`, `:enclosures`, `:audio`).
   """
 
   alias CheckMyFeed.Rule
 
   @artwork "https://podcasters.apple.com/artwork-guide"
   @rss2 "https://www.rssboard.org/rss-specification#ltenclosuregtSubelementOfLtitemgt"
+  @audio "https://podcasters.apple.com/support/audio-requirements"
+
+  # rule id prefix => the probes key the rule judges
+  @keys [{"apple.artwork.", :artwork}, {"rss2.enclosure.", :enclosures}, {"apple.audio.", :audio}]
+
+  @audio_codecs ["mp3", "aac"]
+  @low_sample_rates [22_050, 24_000]
+  @high_sample_rates [44_100, 48_000]
+  # kbps by {channels, sample rate band}
+  @bit_rates %{
+    {1, :low} => 40..80,
+    {1, :high} => 64..128,
+    {2, :low} => 80..160,
+    {2, :high} => 128..256
+  }
+  @loudness -16.0
+  @loudness_tolerance 1.0
+  @max_true_peak -1.0
 
   @min_pixels 1400
   @max_pixels 3000
   @image_formats ["JPEG", "PNG"]
   @extensions %{"JPEG" => [".jpg", ".jpeg"], "PNG" => [".png"]}
   @rgb ["RGB", "SRGB"]
+
+  @doc "The rules that judge the keys present in `probes`."
+  def rules_for(probes) do
+    for rule <- rules(), key(rule) in Map.keys(probes), do: rule
+  end
+
+  defp key(rule) do
+    Enum.find_value(@keys, fn {prefix, key} ->
+      if String.starts_with?(rule.id, prefix), do: key
+    end)
+  end
 
   def rules do
     [
@@ -111,6 +144,74 @@ defmodule CheckMyFeed.Rules.Probes do
         @rss2,
         "An enclosure's type must be the media file's MIME type, as the server reports it.",
         &enclosure_type/1
+      ),
+      rule(
+        "apple.audio.download",
+        :apple,
+        :error,
+        @audio,
+        "The episode's media file must be downloadable.",
+        &audio_download/1
+      ),
+      rule(
+        "apple.audio.streamable",
+        :apple,
+        :warning,
+        @audio,
+        "An MP4 file should keep its index (the moov atom) at the start (\"fast start\"); " <>
+          "otherwise apps can't start playing before the whole file is downloaded.",
+        &audio_streamable/1
+      ),
+      rule(
+        "apple.audio.format",
+        :apple,
+        :error,
+        @audio,
+        "For RSS feeds, Apple Podcasts accepts MP3 or AAC audio.",
+        &audio_format/1
+      ),
+      rule(
+        "apple.audio.aac",
+        :apple,
+        :info,
+        @audio,
+        "Apple strongly recommends AAC over MP3 (better quality at the same bit rate), " <>
+          "and AAC in MP4 rather than ADTS (more efficient streaming, accurate seeking).",
+        &audio_aac/1
+      ),
+      rule(
+        "apple.audio.sample_rate",
+        :apple,
+        :warning,
+        @audio,
+        "Apple's bit rate table covers sample rates of 22.05, 24, 44.1 and 48 kHz.",
+        &audio_sample_rate/1
+      ),
+      rule(
+        "apple.audio.bit_rate",
+        :apple,
+        :warning,
+        @audio,
+        "Bit rates by channels and sample rate: mono 40-80 kbps (22.05/24 kHz) or " <>
+          "64-128 kbps (44.1/48 kHz), stereo 80-160 or 128-256 kbps.",
+        &audio_bit_rate/1
+      ),
+      rule(
+        "apple.audio.loudness",
+        :apple,
+        :info,
+        @audio,
+        "Apple's best practice is an overall loudness around -16 LKFS (+/- 1 dB). " <>
+          "Measured here on the first part of the file only.",
+        &audio_loudness/1
+      ),
+      rule(
+        "apple.audio.true_peak",
+        :apple,
+        :warning,
+        @audio,
+        "The true peak shouldn't exceed -1 dBFS. Measured here on the first part of the file only.",
+        &audio_true_peak/1
       )
     ]
   end
@@ -270,4 +371,117 @@ defmodule CheckMyFeed.Rules.Probes do
 
   defp base_type(type),
     do: type |> String.split(";") |> hd() |> String.trim() |> String.downcase()
+
+  ## Audio
+
+  defp audio(probes), do: Map.get(probes, :audio, [])
+
+  # The files that could be read, [{label, measurement}].
+  defp audio_measured(probes) do
+    for %{label: label, result: {:ok, measurement}} <- audio(probes), do: {label, measurement}
+  end
+
+  defp audio_download(probes) do
+    if_any(audio(probes), fn files ->
+      for %{label: label, result: {:error, reason}} <- files,
+          is_binary(reason),
+          do: "#{label}: the media file could not be downloaded: #{reason}."
+    end)
+  end
+
+  defp audio_streamable(probes) do
+    if_any(audio(probes), fn files ->
+      for %{label: label, result: {:error, :index_at_end}} <- files,
+          do: "#{label}: the MP4 file keeps its index at the end."
+    end)
+  end
+
+  defp audio_format(probes) do
+    if_any(audio_measured(probes), fn files ->
+      for {label, %{codec: codec}} <- files,
+          codec not in @audio_codecs,
+          do: "#{label} is #{codec} audio."
+    end)
+  end
+
+  defp audio_aac(probes) do
+    files =
+      for {label, %{codec: codec} = file} <- audio_measured(probes),
+          codec in @audio_codecs,
+          do: {label, file}
+
+    if_any(files, fn files ->
+      for {label, file} <- files, detail = aac_hint(file), do: "#{label} #{detail}."
+    end)
+  end
+
+  defp aac_hint(%{codec: "mp3"}), do: "is MP3"
+  defp aac_hint(%{codec: "aac", container: "adts"}), do: "is AAC in ADTS"
+  defp aac_hint(_file), do: nil
+
+  defp audio_sample_rate(probes) do
+    files =
+      for {label, %{sample_rate: rate}} <- audio_measured(probes),
+          is_integer(rate),
+          do: {label, rate}
+
+    if_any(files, fn files ->
+      for {label, rate} <- files,
+          rate not in (@low_sample_rates ++ @high_sample_rates),
+          do: "#{label} has a sample rate of #{rate / 1000} kHz."
+    end)
+  end
+
+  defp audio_bit_rate(probes) do
+    files =
+      for {label, %{bit_rate: bit_rate, channels: channels, sample_rate: rate}} <-
+            audio_measured(probes),
+          is_integer(bit_rate) and channels in [1, 2],
+          band = sample_rate_band(rate),
+          do: {label, div(bit_rate, 1000), channels, band}
+
+    if_any(files, fn files ->
+      for {label, kbps, channels, band} <- files,
+          range = @bit_rates[{channels, band}],
+          kbps not in range,
+          do:
+            "#{label} has #{kbps} kbps (#{if channels == 1, do: "mono", else: "stereo"}); " <>
+              "Apple's range is #{range.first}-#{range.last} kbps."
+    end)
+  end
+
+  defp sample_rate_band(rate) when rate in @low_sample_rates, do: :low
+  defp sample_rate_band(rate) when rate in @high_sample_rates, do: :high
+  defp sample_rate_band(_rate), do: nil
+
+  defp audio_loudness(probes) do
+    files =
+      for {label, %{loudness: lufs} = file} <- audio_measured(probes),
+          is_number(lufs),
+          do: {label, lufs, file}
+
+    if_any(files, fn files ->
+      for {label, lufs, file} <- files,
+          abs(lufs - @loudness) > @loudness_tolerance,
+          do: "#{label} measures #{Float.round(lufs * 1.0, 1)} LKFS#{measured_on(file)}."
+    end)
+  end
+
+  defp audio_true_peak(probes) do
+    files =
+      for {label, %{true_peak: peak} = file} <- audio_measured(probes),
+          is_number(peak),
+          do: {label, peak, file}
+
+    if_any(files, fn files ->
+      for {label, peak, file} <- files,
+          peak > @max_true_peak,
+          do: "#{label} peaks at #{Float.round(peak * 1.0, 1)} dBFS#{measured_on(file)}."
+    end)
+  end
+
+  defp measured_on(%{seconds: seconds}) when is_number(seconds),
+    do: " (on the first #{round(seconds)} seconds)"
+
+  defp measured_on(_file), do: ""
 end

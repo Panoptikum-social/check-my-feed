@@ -19,7 +19,7 @@ verify pixel sizes, file types or loudness.
 ```elixir
 def deps do
   [
-    {:check_my_feed, "~> 0.4.0"}
+    {:check_my_feed, "~> 0.5.0"}
   ]
 end
 ```
@@ -48,10 +48,13 @@ document cannot be parsed at all.
 ## Probing what the feed points to
 
 Some requirements can't be seen in the feed text: artwork size, file type,
-colorspace or transparency, and whether the media files are reachable with
-the length and type the feed states. The library still downloads nothing:
-you take the measurements and `CheckMyFeed.check_probes/1` judges them, with
-the same kind of report (Apple artwork rules, RSS 2.0 enclosure rules).
+colorspace or transparency, whether the media files are reachable with the
+length and type the feed states, and the audio itself (format, bit rate,
+sample rate, loudness, true peak). The library still downloads nothing: you
+take the measurements and `CheckMyFeed.check_probes/1` judges them, with the
+same kind of report (Apple artwork and audio rules, RSS 2.0 enclosure rules).
+Only the rules for the keys you pass (`:artwork`, `:enclosures`, `:audio`)
+run.
 
 ```elixir
 {:ok, report} =
@@ -64,6 +67,11 @@ the same kind of report (Apple artwork rules, RSS 2.0 enclosure rules).
     enclosures: [
       %{label: "Episode 1", url: media_url, feed_length: "123", feed_type: "audio/mpeg",
         result: {:ok, %{status: 200, length: 123, type: "audio/mpeg"}}}
+    ],
+    audio: [
+      %{label: "Episode 1", url: media_url,
+        result: {:ok, %{codec: "aac", container: "mp4", sample_rate: 44_100, channels: 2,
+                        bit_rate: 128_000, loudness: -16.2, true_peak: -1.4, seconds: 62.0}}}
     ]
   })
 ```
