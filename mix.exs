@@ -22,8 +22,9 @@ defmodule CheckMyFeed.MixProject do
   end
 
   defp description do
-    "Checks a podcast RSS feed against RSS 2.0 and the Apple Podcasts requirements " <>
-      "and reports what falls short, with a spec link for every rule."
+    "Checks a podcast RSS feed against RSS 2.0, the Apple Podcasts requirements and " <>
+      "the Podcasting 2.0 namespace, and reports what falls short, with a spec link " <>
+      "for every rule."
   end
 
   defp package do
