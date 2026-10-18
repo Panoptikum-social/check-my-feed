@@ -19,7 +19,7 @@ verify pixel sizes, file types or loudness.
 ```elixir
 def deps do
   [
-    {:check_my_feed, "~> 0.3.0"}
+    {:check_my_feed, "~> 0.4.0"}
   ]
 end
 ```
@@ -44,6 +44,29 @@ Enum.map(report.not_applicable, & &1.id)
 
 `CheckMyFeed.check/1` returns `{:error, {:invalid_xml, reason}}` if the
 document cannot be parsed at all.
+
+## Probing what the feed points to
+
+Some requirements can't be seen in the feed text: artwork size, file type,
+colorspace or transparency, and whether the media files are reachable with
+the length and type the feed states. The library still downloads nothing:
+you take the measurements and `CheckMyFeed.check_probes/1` judges them, with
+the same kind of report (Apple artwork rules, RSS 2.0 enclosure rules).
+
+```elixir
+{:ok, report} =
+  CheckMyFeed.check_probes(%{
+    artwork: [
+      %{label: "Artwork", url: url,
+        result: {:ok, %{format: "JPEG", width: 3000, height: 3000,
+                        colorspace: "sRGB", alpha: false, dpi: 72.0}}}
+    ],
+    enclosures: [
+      %{label: "Episode 1", url: media_url, feed_length: "123", feed_type: "audio/mpeg",
+        result: {:ok, %{status: 200, length: 123, type: "audio/mpeg"}}}
+    ]
+  })
+```
 
 ## License
 

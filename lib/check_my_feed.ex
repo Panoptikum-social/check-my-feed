@@ -26,15 +26,39 @@ defmodule CheckMyFeed do
   def check(xml) when is_binary(xml) do
     with {:ok, feed} <- Feed.parse(xml) do
       results = for rule <- Rules.all(), do: {rule, Rules.run(rule, feed)}
-
-      {:ok,
-       %Report{
-         findings:
-           for({_rule, details} when is_list(details) <- results, finding <- details, do: finding),
-         passed: for({rule, []} <- results, do: rule),
-         not_applicable: for({rule, :not_applicable} <- results, do: rule)
-       }}
+      {:ok, report(results)}
     end
+  end
+
+  defp report(results) do
+    %Report{
+      findings:
+        for({_rule, details} when is_list(details) <- results, finding <- details, do: finding),
+      passed: for({rule, []} <- results, do: rule),
+      not_applicable: for({rule, :not_applicable} <- results, do: rule)
+    }
+  end
+
+  @doc """
+  Judges measurements the caller took of what a feed points to (the library
+  itself still downloads nothing) and returns a `CheckMyFeed.Report` like
+  `check/1`, to be shown alongside it.
+
+  `probes` is a map with any of:
+
+    * `:artwork` - `[%{label: "Artwork", url: url, result: result}]` where
+      result is `{:ok, %{format: "JPEG", width: 1400, height: 1400,
+      colorspace: "sRGB", alpha: false, dpi: 72.0}}` (colorspace and dpi
+      may be `nil` if unknown) or `{:error, reason}` if it couldn't be
+      downloaded or read.
+    * `:enclosures` - `[%{label: "Item 1", url: url, feed_length: "123",
+      feed_type: "audio/mpeg", result: result}]` where result is
+      `{:ok, %{status: 200, length: 123, type: "audio/mpeg"}}` (length and
+      type `nil` if the server doesn't say) or `{:error, reason}`.
+  """
+  def check_probes(probes) when is_map(probes) do
+    results = for rule <- Rules.Probes.rules(), do: {rule, Rules.run(rule, probes)}
+    {:ok, report(results)}
   end
 
   @doc """
