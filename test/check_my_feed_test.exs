@@ -275,11 +275,14 @@ defmodule CheckMyFeedTest do
     end
 
     test "podcast:transcript needs url and a supported type" do
+      # only Apple's view of the tag here, the namespace isn't declared in @valid
+      apple_ids = fn xml -> Enum.filter(ids(xml), &String.starts_with?(&1, "apple.")) end
+
       ok = ~s(<podcast:transcript url="https://example.com/t.vtt" type="text/vtt"/>)
-      assert ids(replace_items(item(1, ok))) == []
+      assert apple_ids.(replace_items(item(1, ok))) == []
 
       bad = ~s(<podcast:transcript url="https://example.com/t.txt" type="text/plain"/>)
-      assert ids(replace_items(item(1, bad))) == ["apple.item.transcript"]
+      assert apple_ids.(replace_items(item(1, bad))) == ["apple.item.transcript"]
     end
 
     test "unknown category and wrong subcategory" do

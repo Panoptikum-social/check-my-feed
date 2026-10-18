@@ -9,6 +9,12 @@ defmodule CheckMyFeed do
 
   alias CheckMyFeed.{Feed, Report, Rules}
 
+  @standard_names %{
+    rss2: "RSS 2.0",
+    apple: "Apple Podcasts",
+    podcasting20: "Podcasting 2.0"
+  }
+
   @doc """
   Runs all rules against `xml`.
 
@@ -30,4 +36,10 @@ defmodule CheckMyFeed do
        }}
     end
   end
+
+  @doc """
+  The display name of a rule set, as found in `CheckMyFeed.Rule.standard` and
+  `CheckMyFeed.Finding.standard`, e.g. `standard_name(:apple)` is "Apple Podcasts".
+  """
+  def standard_name(standard), do: Map.get(@standard_names, standard, to_string(standard))
 end

@@ -1,9 +1,13 @@
 # CheckMyFeed
 
-Checks a podcast feed (a raw XML string) against RSS 2.0 and the Apple Podcasts
-requirements, and reports what falls short. Every rule has an id, a severity
-(`:error`, `:warning` or `:info`), an explanation and a link to the
-specification it comes from.
+Checks a podcast feed (a raw XML string) against RSS 2.0, the Apple Podcasts
+requirements and the Podcasting 2.0 namespace, and reports what falls short.
+Every rule has an id, a severity (`:error`, `:warning` or `:info`), an
+explanation, a link to the specification it comes from and the rule set
+(`standard`) it belongs to.
+
+Podcasting 2.0 is optional as a whole: only the `podcast:` tags a feed uses are
+checked, and a feed that doesn't use the namespace gets no findings from it.
 
 The library never fetches anything and never fixes up the feed before looking
 at it: what it sees is exactly what a podcast app would get. It only checks
@@ -15,7 +19,7 @@ verify pixel sizes, file types or loudness.
 ```elixir
 def deps do
   [
-    {:check_my_feed, "~> 0.1.0"}
+    {:check_my_feed, "~> 0.3.0"}
   ]
 end
 ```
@@ -26,7 +30,8 @@ end
 {:ok, report} = CheckMyFeed.check(xml)
 
 for finding <- report.findings do
-  IO.puts("[#{finding.severity}] #{finding.rule_id}: #{finding.detail}")
+  standard = CheckMyFeed.standard_name(finding.standard)
+  IO.puts("[#{finding.severity}] #{standard} #{finding.rule_id}: #{finding.detail}")
 end
 
 # rules that were checked and passed
