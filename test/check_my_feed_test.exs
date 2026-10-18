@@ -77,6 +77,9 @@ defmodule CheckMyFeedTest do
     assert "rss2.root" in Enum.map(report.passed, & &1.id)
   end
 
+  # xmerl logs the fatal parse error itself before exiting (Quinn gives no
+  # way to pass its :quiet option), so keep that line out of the test output
+  @tag :capture_log
   test "unparseable XML is an error, not a crash" do
     assert {:error, {:invalid_xml, _}} = CheckMyFeed.check("<rss><channel></rss>")
   end
