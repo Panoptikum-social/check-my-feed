@@ -1,0 +1,1014 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:81
+#, elixir-autogen, elixir-format
+msgid "<rss> has version=%{version}, expected \"2.0\"."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:32
+#, elixir-autogen, elixir-format
+msgid "A channel must have a <title>, a <link> and a <description>. They are what a directory shows for the podcast."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:50
+#, elixir-autogen, elixir-format
+msgid "An <enclosure> needs url, length and type attributes. Without them apps can't download or play the episode."
+msgstr ""
+
+#: lib/check_my_feed.ex:104
+#, elixir-autogen, elixir-format
+msgid "Apple Podcasts"
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:100
+#, elixir-autogen, elixir-format
+msgid "Channel has no <%{name}> (or it is empty)."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:41
+#, elixir-autogen, elixir-format
+msgid "Every <item> needs at least a <title> or a <description>, otherwise the episode has nothing to display."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:110
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has neither <title> nor <description>."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:126
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <enclosure> is missing the %{key} attribute."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:89
+#, elixir-autogen, elixir-format
+msgid "No <channel> inside <rss>."
+msgstr ""
+
+#: lib/check_my_feed.ex:105
+#, elixir-autogen, elixir-format
+msgid "Podcasting 2.0"
+msgstr ""
+
+#: lib/check_my_feed.ex:103
+#, elixir-autogen, elixir-format
+msgid "RSS 2.0"
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:74
+#, elixir-autogen, elixir-format
+msgid "Root element is <%{name}>, expected <rss>."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:23
+#, elixir-autogen, elixir-format
+msgid "The <rss> element must contain a <channel> holding the podcast's metadata and its episodes."
+msgstr ""
+
+#: lib/check_my_feed/rules/rss2.ex:14
+#, elixir-autogen, elixir-format
+msgid "The document's root element must be <rss> with version=\"2.0\". Podcast apps use this to recognise the feed format."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:437
+#, elixir-autogen, elixir-format
+msgid "%{label} %{href} has the extension %{extension}, expected .jpg, .jpeg or .png."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:281
+#, elixir-autogen, elixir-format
+msgid "%{label} could not be downloaded: %{reason}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:522
+#, elixir-autogen, elixir-format
+msgid "%{label} has %{count} %{tag} elements, only one is allowed."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:582
+#, elixir-autogen, elixir-format
+msgid "%{label} has %{kbps} kbps (mono); Apple's range is %{first}-%{last} kbps."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:590
+#, elixir-autogen, elixir-format
+msgid "%{label} has %{kbps} kbps (stereo); Apple's range is %{first}-%{last} kbps."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:521
+#, elixir-autogen, elixir-format
+msgid "%{label} has a sample rate of %{rate} kHz."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:362
+#, elixir-autogen, elixir-format
+msgid "%{label} has an alpha channel."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:489
+#, elixir-autogen, elixir-format
+msgid "%{label} is %{codec} audio."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:334
+#, elixir-autogen, elixir-format
+msgid "%{label} is %{width} × %{height} pixels, not square."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:321
+#, elixir-autogen, elixir-format
+msgid "%{label} is %{width} × %{height} pixels."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:507
+#, elixir-autogen, elixir-format
+msgid "%{label} is AAC in ADTS."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:504
+#, elixir-autogen, elixir-format
+msgid "%{label} is MP3."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:308
+#, elixir-autogen, elixir-format
+msgid "%{label} is a %{format} image but its file ends in %{extension}."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:292
+#, elixir-autogen, elixir-format
+msgid "%{label} is a %{format} image."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:372
+#, elixir-autogen, elixir-format
+msgid "%{label} is at %{dpi} dpi."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:352
+#, elixir-autogen, elixir-format
+msgid "%{label} is in the %{colorspace} colorspace."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:598
+#, elixir-autogen, elixir-format
+msgid "%{label} measures %{value} LKFS (on the first %{seconds} seconds)."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:605
+#, elixir-autogen, elixir-format
+msgid "%{label} measures %{value} LKFS."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:609
+#, elixir-autogen, elixir-format
+msgid "%{label} peaks at %{value} dBFS (on the first %{seconds} seconds)."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:616
+#, elixir-autogen, elixir-format
+msgid "%{label} peaks at %{value} dBFS."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:938
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{attribute} %{url} uses http:."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:658
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{attribute} %{value} is not valid."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:808
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{attribute} is %{value}, expected a number of seconds."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:957
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{field} is %{length} characters, the limit is %{limit}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:715
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{index} has no address."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:712
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{index} has no type."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:719
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} %{index} split %{value} is not a whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:888
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has %{count} %{integrity} elements, only one is allowed."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:743
+#: lib/check_my_feed/rules/podcasting20.ex:760
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no %{attribute}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:699
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no %{recipient}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:880
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no %{source} with a uri."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:672
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no license identifier."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:695
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no method."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:627
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no name."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:564
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no pubdate."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:611
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no text to show next to the link."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:639
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no text."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:557
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no title."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:692
+#: lib/check_my_feed/rules/podcasting20.ex:876
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no type."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:560
+#: lib/check_my_feed/rules/podcasting20.ex:604
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no url."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:868
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} has no value."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:799
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} is %{value}, expected a number."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:796
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} is %{value}, expected a whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:831
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} lasts %{value} seconds."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:586
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} length %{value} is not a number of bytes."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:567
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} pubdate %{value} is not in RFC 2822 format."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:578
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} season %{value} is not a whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:949
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} text is %{length} characters, the limit is %{limit}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:861
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} type %{type} is not sri or pgp-signature."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:774
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{tag} type is %{type}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:615
+#, elixir-autogen, elixir-format
+msgid "%{label}: <%{tag}> is %{characters} characters, the limit is %{limit}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:645
+#, elixir-autogen, elixir-format
+msgid "%{label}: <%{tag}> is %{value}, only Yes has an effect."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:481
+#, elixir-autogen, elixir-format
+msgid "%{label}: the MP4 file keeps its index at the end."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:427
+#, elixir-autogen, elixir-format
+msgid "%{label}: the feed says %{feed} bytes, the server %{server}."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:445
+#, elixir-autogen, elixir-format
+msgid "%{label}: the feed says %{feed}, the server %{server}."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:405
+#, elixir-autogen, elixir-format
+msgid "%{label}: the media file answers with HTTP %{status}."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:470
+#, elixir-autogen, elixir-format
+msgid "%{label}: the media file could not be downloaded: %{reason}."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:412
+#, elixir-autogen, elixir-format
+msgid "%{label}: the media file could not be reached: %{reason}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:516
+#, elixir-autogen, elixir-format
+msgid "%{name} is not an Apple Podcasts category."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1045
+#, elixir-autogen, elixir-format
+msgid "%{numbered} full episodes have <itunes:episode>, %{unnumbered} don't (items %{indexes} and %{more} more)."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1057
+#, elixir-autogen, elixir-format
+msgid "%{numbered} full episodes have <itunes:episode>, %{unnumbered} don't (items %{indexes})."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:523
+#, elixir-autogen, elixir-format
+msgid "%{sub} is not a subcategory of %{name}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:455
+#, elixir-autogen, elixir-format
+msgid "%{tag} %{value} is not a UUID."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:463
+#, elixir-autogen, elixir-format
+msgid "%{tag} %{value} is not a version 5 UUID."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:487
+#, elixir-autogen, elixir-format
+msgid "%{tag} is %{value}, expected \"yes\" or \"no\"."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:536
+#, elixir-autogen, elixir-format
+msgid "%{tag} is %{value}, which isn't a known medium."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:449
+#, elixir-autogen, elixir-format
+msgid "%{tag} is empty."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:494
+#, elixir-autogen, elixir-format
+msgid "%{tag} owner %{owner} is not an email address."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:169
+#, elixir-autogen, elixir-format
+msgid "<itunes:block> and <itunes:complete> only take effect with the value Yes."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:315
+#, elixir-autogen, elixir-format
+msgid "<itunes:episode> and <itunes:season> must be positive whole numbers."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:308
+#, elixir-autogen, elixir-format
+msgid "<itunes:episodeType> must be full, trailer or bonus."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:540
+#, elixir-autogen, elixir-format
+msgid "<itunes:explicit> is %{value}, expected \"true\" or \"false\"."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:558
+#, elixir-autogen, elixir-format
+msgid "<itunes:type> is %{value}, expected episodic or serial."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:137
+#, elixir-autogen, elixir-format
+msgid "<itunes:type> must be episodic or serial."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:463
+#, elixir-autogen, elixir-format
+msgid "<language> is %{value}, expected an ISO 639 code such as en or de-AT."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:284
+#, elixir-autogen, elixir-format
+msgid "<podcast:alternateEnclosure> needs a type and at least one <podcast:source> with a uri; an optional, single <podcast:integrity> has a type (sri or pgp-signature) and a value."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:159
+#, elixir-autogen, elixir-format
+msgid "<podcast:chapters> needs a url and a type."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:200
+#, elixir-autogen, elixir-format
+msgid "<podcast:episode> must contain the episode number, a decimal number such as 12 or 100.5."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:139
+#, elixir-autogen, elixir-format
+msgid "<podcast:funding> needs a url and a text that apps show next to the link."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:85
+#, elixir-autogen, elixir-format
+msgid "<podcast:guid> gives the show an identifier that stays the same when it moves to another host. It's generated once from the feed URL and then kept."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:96
+#, elixir-autogen, elixir-format
+msgid "<podcast:guid> must be a UUID version 5 (36 characters with four hyphens)."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:252
+#, elixir-autogen, elixir-format
+msgid "<podcast:license> needs a license identifier (or a custom license's name) as its text."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:240
+#, elixir-autogen, elixir-format
+msgid "<podcast:location> attributes: rel is \"subject\" or \"creator\", geo a geo URI (geo:latitude,longitude), osm an OpenStreetMap id such as R113314, country a two-letter ISO 3166-1 code."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:230
+#, elixir-autogen, elixir-format
+msgid "<podcast:location> needs a human readable location as its text."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:117
+#, elixir-autogen, elixir-format
+msgid "<podcast:locked> must be \"yes\" or \"no\"; its optional owner attribute is an email address."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:106
+#, elixir-autogen, elixir-format
+msgid "<podcast:locked>yes</podcast:locked> tells other hosting platforms not to import the feed, which protects the show against being taken over."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:262
+#, elixir-autogen, elixir-format
+msgid "<podcast:medium> must be one of: %{mediums}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:180
+#, elixir-autogen, elixir-format
+msgid "<podcast:person> needs the person's name or alias as its text."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:190
+#, elixir-autogen, elixir-format
+msgid "<podcast:season> must contain the season number as a whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:210
+#, elixir-autogen, elixir-format
+msgid "<podcast:soundbite> needs startTime and duration, both in seconds."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:273
+#, elixir-autogen, elixir-format
+msgid "<podcast:trailer> needs a title as its text, a url and a pubdate in RFC 2822 format; season and length, if given, are numbers."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:149
+#, elixir-autogen, elixir-format
+msgid "<podcast:transcript> needs a url and a type (the transcript's mime type)."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:295
+#, elixir-autogen, elixir-format
+msgid "<podcast:value> needs a type, a method and at least one <podcast:valueRecipient> with type, address and split (a whole number of shares)."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:353
+#, elixir-autogen, elixir-format
+msgid "A <podcast:transcript> needs a url and a type of %{types}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:179
+#, elixir-autogen, elixir-format
+msgid "A feed needs at least one episode."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:73
+#, elixir-autogen, elixir-format
+msgid "A feed using Podcasting 2.0 tags must declare the namespace on <rss>: xmlns:podcast=\"%{namespace}\". Without it apps may ignore every podcast: tag."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:322
+#, elixir-autogen, elixir-format
+msgid "A serial show (<itunes:type>serial) needs an <itunes:episode> number on every full episode."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:144
+#, elixir-autogen, elixir-format
+msgid "A show description may be up to %{bytes} bytes, an episode description up to %{characters} characters."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:97
+#, elixir-autogen, elixir-format
+msgid "A show needs at least one <itunes:category> element."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:220
+#, elixir-autogen, elixir-format
+msgid "A soundbite is recommended to last between 15 and 120 seconds."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:278
+#, elixir-autogen, elixir-format
+msgid "AAC in the ADTS format (.aac, audio/aac) is accepted, but Apple recommends AAC in an MP4 container (.m4a) for efficient streaming and accurate seeking."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:306
+#, elixir-autogen, elixir-format
+msgid "Aggregators may cut texts longer than the spec's limits: 128 characters for most texts, 32 for episode display, alternateEnclosure title and rel."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:177
+#, elixir-autogen, elixir-format
+msgid "An MP4 file should keep its index (the moov atom) at the start (\"fast start\"); otherwise apps can't start playing before the whole file is downloaded."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:146
+#, elixir-autogen, elixir-format
+msgid "An enclosure's length must be the media file's size in bytes, as the server reports it. Apps use it to show download sizes and to resume downloads."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:158
+#, elixir-autogen, elixir-format
+msgid "An enclosure's type must be the media file's MIME type, as the server reports it."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:207
+#, elixir-autogen, elixir-format
+msgid "An episode's <itunes:explicit> must be true or false."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:138
+#, elixir-autogen, elixir-format
+msgid "An episode's media file must be reachable at its enclosure url."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:104
+#, elixir-autogen, elixir-format
+msgid "Apple Podcasts lists a show in at most two categories and only reads the first category and subcategory from the feed; any further ones are ignored."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:296
+#, elixir-autogen, elixir-format
+msgid "Apple Podcasts supports the enclosure types %{types} (plus AAC in ADTS, audio/aac); other types are ignored."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:130
+#, elixir-autogen, elixir-format
+msgid "Apple asks for artwork at 72 dpi."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:197
+#, elixir-autogen, elixir-format
+msgid "Apple strongly recommends AAC over MP3 (better quality at the same bit rate), and AAC in MP4 rather than ADTS (more efficient streaming, accurate seeking)."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:232
+#, elixir-autogen, elixir-format
+msgid "Apple's best practice is an overall loudness around -16 LKFS (+/- 1 dB). Measured here on the first part of the file only."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:209
+#, elixir-autogen, elixir-format
+msgid "Apple's bit rate table covers sample rates of 22.05, 24, 44.1 and 48 kHz."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:424
+#, elixir-autogen, elixir-format
+msgid "Artwork"
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:75
+#, elixir-autogen, elixir-format
+msgid "Artwork must be a JPEG or PNG image."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:95
+#, elixir-autogen, elixir-format
+msgid "Artwork must be between %{min} × %{min} and %{max} × %{max} pixels."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:114
+#, elixir-autogen, elixir-format
+msgid "Artwork must be in the RGB colorspace (not CMYK or grayscale)."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:106
+#, elixir-autogen, elixir-format
+msgid "Artwork must be square."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:122
+#, elixir-autogen, elixir-format
+msgid "Artwork must not have an alpha channel (transparency)."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:220
+#, elixir-autogen, elixir-format
+msgid "Bit rates by channels and sample rate: mono 40-80 kbps (22.05/24 kHz) or 64-128 kbps (44.1/48 kHz), stereo 80-160 or 128-256 kbps."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:115
+#, elixir-autogen, elixir-format
+msgid "Categories and subcategories must come from Apple's list, and a subcategory must be nested inside its own parent category."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:606
+#: lib/check_my_feed/rules/apple.ex:630
+#: lib/check_my_feed/rules/podcasting20.ex:368
+#: lib/check_my_feed/rules/podcasting20.ex:505
+#, elixir-autogen, elixir-format
+msgid "Channel"
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:581
+#, elixir-autogen, elixir-format
+msgid "Channel <description> is %{bytes} bytes, the limit is %{limit}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:489
+#, elixir-autogen, elixir-format
+msgid "Channel has %{count} categories, Apple only lists a show in two."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:476
+#, elixir-autogen, elixir-format
+msgid "Channel has no <itunes:category>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:534
+#, elixir-autogen, elixir-format
+msgid "Channel has no <itunes:explicit>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:410
+#, elixir-autogen, elixir-format
+msgid "Channel has no <itunes:image> with an href."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:457
+#, elixir-autogen, elixir-format
+msgid "Channel has no <language>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:226
+#, elixir-autogen, elixir-format
+msgid "Each episode's <guid> must be unique within the feed, otherwise episodes get merged or dropped."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:197
+#, elixir-autogen, elixir-format
+msgid "Episodes should have a <pubDate> in RFC 2822 format, e.g. Sat, 01 Apr 2023 19:00:00 GMT."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:214
+#, elixir-autogen, elixir-format
+msgid "Every episode needs a <guid> that never changes. Apple uses it to tell episodes apart, so a changing guid re-publishes the episode as a new one. (Without a guid Apple falls back to the enclosure URL, which then must never change.)"
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:186
+#, elixir-autogen, elixir-format
+msgid "Every episode needs a <title>, without the episode or season number and without repeating the show title."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:236
+#, elixir-autogen, elixir-format
+msgid "Every episode needs exactly one <enclosure> pointing to its media file."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:189
+#, elixir-autogen, elixir-format
+msgid "For RSS feeds, Apple Podcasts accepts MP3 or AAC audio."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:342
+#, elixir-autogen, elixir-format
+msgid "If some full episodes carry an <itunes:episode> number, the others should too, otherwise apps can't order them reliably."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1012
+#: lib/check_my_feed/rules/podcasting20.ex:963
+#, elixir-autogen, elixir-format
+msgid "Item %{index}"
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:420
+#, elixir-autogen, elixir-format
+msgid "Item %{index} artwork"
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:761
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has %{count} enclosures, Apple needs exactly one."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:757
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has no <enclosure>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:715
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has no <guid>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:917
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has no <itunes:episode>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:679
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has no <pubDate>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:666
+#, elixir-autogen, elixir-format
+msgid "Item %{index} has no <title>."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:902
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <%{tag}> is %{value}, expected a positive whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:592
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <description> is %{characters} characters, the limit is %{limit}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:882
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <itunes:episodeType> is %{value}, expected full, trailer or bonus."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:702
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <itunes:explicit> is %{value}, expected \"true\" or \"false\"."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:942
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <podcast:transcript> has no url."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:947
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <podcast:transcript> type is %{type}, expected %{types}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:685
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: <pubDate> %{value} is not in RFC 2822 format."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:780
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure length %{value} is not a whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:848
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure type %{type} is not a MIME type."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:863
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure type %{type} is not one Apple Podcasts plays."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1023
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure url %{url} ends in %{extension}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1016
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure url %{url} has no file extension."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:804
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure url %{url} is not an http(s) URL."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:811
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: enclosure url contains non-ASCII characters."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:837
+#, elixir-autogen, elixir-format
+msgid "Item %{index}: the enclosure looks like ADTS AAC."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1031
+#, elixir-autogen, elixir-format
+msgid "Items %{indexes} all claim episode %{episode}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:1038
+#, elixir-autogen, elixir-format
+msgid "Items %{indexes} all claim season %{season}, episode %{episode}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:74
+#, elixir-autogen, elixir-format
+msgid "Show and episode artwork must be a PNG or JPG image, and the file extension must match. Apple also wants it square, 1400 to 3000 pixels per side, without an alpha channel. (Only the extension is checked here, the image isn't downloaded.)"
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:128
+#, elixir-autogen, elixir-format
+msgid "Some tags may appear only once: guid, locked and medium in the channel; chapters, season and episode in an item; license once per channel or item."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:157
+#, elixir-autogen, elixir-format
+msgid "Tag values such as <title>, <itunes:author> or <link> are limited to %{characters} characters."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:392
+#, elixir-autogen, elixir-format
+msgid "The <rss> element has no xmlns:itunes declaration."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:51
+#, elixir-autogen, elixir-format
+msgid "The <rss> element must declare xmlns:itunes=\"%{namespace}\" exactly (case sensitive). Without it Apple Podcasts ignores every itunes: tag."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:64
+#, elixir-autogen, elixir-format
+msgid "The artwork must be downloadable; Apple Podcasts won't show a cover it can't fetch."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:83
+#, elixir-autogen, elixir-format
+msgid "The artwork's file extension must match its real file type (.jpg or .jpeg for JPEG, .png for PNG)."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:435
+#, elixir-autogen, elixir-format
+msgid "The channel has no %{tag}."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:86
+#, elixir-autogen, elixir-format
+msgid "The channel must declare its <language> as an ISO 639 code. Apple Podcasts fails validation for a missing or invalid language."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:126
+#, elixir-autogen, elixir-format
+msgid "The channel must have <itunes:explicit> set to true or false (the older yes/no values are deprecated)."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:63
+#, elixir-autogen, elixir-format
+msgid "The channel needs artwork: an <itunes:image> element with an href. Apple Podcasts won't list a show without a cover."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:246
+#, elixir-autogen, elixir-format
+msgid "The enclosure length is the file size in bytes and must be a whole number."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:289
+#, elixir-autogen, elixir-format
+msgid "The enclosure type must be a MIME type such as audio/mpeg."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:256
+#, elixir-autogen, elixir-format
+msgid "The enclosure url must be an http(s) URL without non-ASCII characters."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:266
+#, elixir-autogen, elixir-format
+msgid "The enclosure url must end in the full file extension (%{extensions}); Apple uses it to decide whether the content appears in the directory."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:169
+#, elixir-autogen, elixir-format
+msgid "The episode's media file must be downloadable."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:656
+#, elixir-autogen, elixir-format
+msgid "The feed has no episodes."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:402
+#, elixir-autogen, elixir-format
+msgid "The feed uses podcast: tags but the <rss> element has no xmlns:podcast declaration."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:738
+#, elixir-autogen, elixir-format
+msgid "The guid %{guid} is used by items %{indexes}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:317
+#, elixir-autogen, elixir-format
+msgid "The namespace asks for https: links in its tags, not http:."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:169
+#, elixir-autogen, elixir-format
+msgid "The preferred chapters format is JSON, type \"%{type}\"."
+msgstr ""
+
+#: lib/check_my_feed/rules/probes.ex:244
+#, elixir-autogen, elixir-format
+msgid "The true peak shouldn't exceed -1 dBFS. Measured here on the first part of the file only."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:332
+#, elixir-autogen, elixir-format
+msgid "Two full episodes shouldn't share the same season and episode number."
+msgstr ""
+
+#: lib/check_my_feed/rules/apple.ex:396
+#, elixir-autogen, elixir-format
+msgid "xmlns:itunes is %{value}, expected %{expected}."
+msgstr ""
+
+#: lib/check_my_feed/rules/podcasting20.ex:410
+#, elixir-autogen, elixir-format
+msgid "xmlns:podcast is %{value}, expected %{expected}."
+msgstr ""

@@ -2,7 +2,7 @@ defmodule CheckMyFeed.Rules.Probes do
   @moduledoc """
   Rules on what the feed points to, judged from measurements the caller
   takes: the library itself still downloads nothing. See
-  `CheckMyFeed.check_probes/1` for the shape of the measurements.
+  `CheckMyFeed.check_probes/2` for the shape of the measurements.
 
   The artwork and audio rules come from Apple's artwork guide and audio
   requirements, the enclosure rules from RSS 2.0 (length is the file size in
@@ -11,6 +11,8 @@ defmodule CheckMyFeed.Rules.Probes do
   Only the rules for what was probed run: each rule belongs to one key of the
   probes map (`:artwork`, `:enclosures`, `:audio`).
   """
+
+  use Gettext, backend: CheckMyFeed.Gettext
 
   alias CheckMyFeed.Rule
 
@@ -59,7 +61,10 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :error,
         @artwork,
-        "The artwork must be downloadable; Apple Podcasts won't show a cover it can't fetch.",
+        dgettext(
+          "rules",
+          "The artwork must be downloadable; Apple Podcasts won't show a cover it can't fetch."
+        ),
         &artwork_download/1
       ),
       rule(
@@ -67,7 +72,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :error,
         @artwork,
-        "Artwork must be a JPEG or PNG image.",
+        dgettext("rules", "Artwork must be a JPEG or PNG image."),
         &artwork_file_type/1
       ),
       rule(
@@ -75,8 +80,11 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @artwork,
-        "The artwork's file extension must match its real file type (.jpg or .jpeg for " <>
-          "JPEG, .png for PNG).",
+        dgettext(
+          "rules",
+          "The artwork's file extension must match its real file type (.jpg or .jpeg for " <>
+            "JPEG, .png for PNG)."
+        ),
         &artwork_extension/1
       ),
       rule(
@@ -84,8 +92,10 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :error,
         @artwork,
-        "Artwork must be between #{@min_pixels} × #{@min_pixels} and #{@max_pixels} × " <>
-          "#{@max_pixels} pixels.",
+        dgettext("rules", "Artwork must be between %{min} × %{min} and %{max} × %{max} pixels.",
+          min: @min_pixels,
+          max: @max_pixels
+        ),
         &artwork_size/1
       ),
       rule(
@@ -93,7 +103,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :error,
         @artwork,
-        "Artwork must be square.",
+        dgettext("rules", "Artwork must be square."),
         &artwork_square/1
       ),
       rule(
@@ -101,7 +111,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @artwork,
-        "Artwork must be in the RGB colorspace (not CMYK or grayscale).",
+        dgettext("rules", "Artwork must be in the RGB colorspace (not CMYK or grayscale)."),
         &artwork_colorspace/1
       ),
       rule(
@@ -109,7 +119,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @artwork,
-        "Artwork must not have an alpha channel (transparency).",
+        dgettext("rules", "Artwork must not have an alpha channel (transparency)."),
         &artwork_alpha/1
       ),
       rule(
@@ -117,7 +127,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :info,
         @artwork,
-        "Apple asks for artwork at 72 dpi.",
+        dgettext("rules", "Apple asks for artwork at 72 dpi."),
         &artwork_dpi/1
       ),
       rule(
@@ -125,7 +135,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :rss2,
         :error,
         @rss2,
-        "An episode's media file must be reachable at its enclosure url.",
+        dgettext("rules", "An episode's media file must be reachable at its enclosure url."),
         &enclosure_reachable/1
       ),
       rule(
@@ -133,8 +143,11 @@ defmodule CheckMyFeed.Rules.Probes do
         :rss2,
         :warning,
         @rss2,
-        "An enclosure's length must be the media file's size in bytes, as the server " <>
-          "reports it. Apps use it to show download sizes and to resume downloads.",
+        dgettext(
+          "rules",
+          "An enclosure's length must be the media file's size in bytes, as the server " <>
+            "reports it. Apps use it to show download sizes and to resume downloads."
+        ),
         &enclosure_length/1
       ),
       rule(
@@ -142,7 +155,10 @@ defmodule CheckMyFeed.Rules.Probes do
         :rss2,
         :warning,
         @rss2,
-        "An enclosure's type must be the media file's MIME type, as the server reports it.",
+        dgettext(
+          "rules",
+          "An enclosure's type must be the media file's MIME type, as the server reports it."
+        ),
         &enclosure_type/1
       ),
       rule(
@@ -150,7 +166,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :error,
         @audio,
-        "The episode's media file must be downloadable.",
+        dgettext("rules", "The episode's media file must be downloadable."),
         &audio_download/1
       ),
       rule(
@@ -158,8 +174,11 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @audio,
-        "An MP4 file should keep its index (the moov atom) at the start (\"fast start\"); " <>
-          "otherwise apps can't start playing before the whole file is downloaded.",
+        dgettext(
+          "rules",
+          "An MP4 file should keep its index (the moov atom) at the start (\"fast start\"); " <>
+            "otherwise apps can't start playing before the whole file is downloaded."
+        ),
         &audio_streamable/1
       ),
       rule(
@@ -167,7 +186,7 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :error,
         @audio,
-        "For RSS feeds, Apple Podcasts accepts MP3 or AAC audio.",
+        dgettext("rules", "For RSS feeds, Apple Podcasts accepts MP3 or AAC audio."),
         &audio_format/1
       ),
       rule(
@@ -175,8 +194,11 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :info,
         @audio,
-        "Apple strongly recommends AAC over MP3 (better quality at the same bit rate), " <>
-          "and AAC in MP4 rather than ADTS (more efficient streaming, accurate seeking).",
+        dgettext(
+          "rules",
+          "Apple strongly recommends AAC over MP3 (better quality at the same bit rate), " <>
+            "and AAC in MP4 rather than ADTS (more efficient streaming, accurate seeking)."
+        ),
         &audio_aac/1
       ),
       rule(
@@ -184,7 +206,10 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @audio,
-        "Apple's bit rate table covers sample rates of 22.05, 24, 44.1 and 48 kHz.",
+        dgettext(
+          "rules",
+          "Apple's bit rate table covers sample rates of 22.05, 24, 44.1 and 48 kHz."
+        ),
         &audio_sample_rate/1
       ),
       rule(
@@ -192,8 +217,11 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @audio,
-        "Bit rates by channels and sample rate: mono 40-80 kbps (22.05/24 kHz) or " <>
-          "64-128 kbps (44.1/48 kHz), stereo 80-160 or 128-256 kbps.",
+        dgettext(
+          "rules",
+          "Bit rates by channels and sample rate: mono 40-80 kbps (22.05/24 kHz) or " <>
+            "64-128 kbps (44.1/48 kHz), stereo 80-160 or 128-256 kbps."
+        ),
         &audio_bit_rate/1
       ),
       rule(
@@ -201,8 +229,11 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :info,
         @audio,
-        "Apple's best practice is an overall loudness around -16 LKFS (+/- 1 dB). " <>
-          "Measured here on the first part of the file only.",
+        dgettext(
+          "rules",
+          "Apple's best practice is an overall loudness around -16 LKFS (+/- 1 dB). " <>
+            "Measured here on the first part of the file only."
+        ),
         &audio_loudness/1
       ),
       rule(
@@ -210,7 +241,10 @@ defmodule CheckMyFeed.Rules.Probes do
         :apple,
         :warning,
         @audio,
-        "The true peak shouldn't exceed -1 dBFS. Measured here on the first part of the file only.",
+        dgettext(
+          "rules",
+          "The true peak shouldn't exceed -1 dBFS. Measured here on the first part of the file only."
+        ),
         &audio_true_peak/1
       )
     ]
@@ -243,7 +277,11 @@ defmodule CheckMyFeed.Rules.Probes do
   defp artwork_download(probes) do
     if_any(artwork(probes), fn images ->
       for %{label: label, result: {:error, reason}} <- images,
-          do: "#{label} could not be downloaded: #{reason}."
+          do:
+            dgettext("rules", "%{label} could not be downloaded: %{reason}.",
+              label: label,
+              reason: reason
+            )
     end)
   end
 
@@ -251,7 +289,7 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(measured(probes), fn images ->
       for {label, _url, %{format: format}} <- images,
           format not in @image_formats,
-          do: "#{label} is a #{format} image."
+          do: dgettext("rules", "%{label} is a %{format} image.", label: label, format: format)
     end)
   end
 
@@ -266,7 +304,12 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(images, fn images ->
       for {label, format, extension} <- images,
           extension not in @extensions[format],
-          do: "#{label} is a #{format} image but its file ends in #{extension}."
+          do:
+            dgettext("rules", "%{label} is a %{format} image but its file ends in %{extension}.",
+              label: label,
+              format: format,
+              extension: extension
+            )
     end)
   end
 
@@ -274,7 +317,12 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(measured(probes), fn images ->
       for {label, _url, %{width: width, height: height}} <- images,
           not (width in @min_pixels..@max_pixels and height in @min_pixels..@max_pixels),
-          do: "#{label} is #{width} × #{height} pixels."
+          do:
+            dgettext("rules", "%{label} is %{width} × %{height} pixels.",
+              label: label,
+              width: width,
+              height: height
+            )
     end)
   end
 
@@ -282,7 +330,12 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(measured(probes), fn images ->
       for {label, _url, %{width: width, height: height}} <- images,
           width != height,
-          do: "#{label} is #{width} × #{height} pixels, not square."
+          do:
+            dgettext("rules", "%{label} is %{width} × %{height} pixels, not square.",
+              label: label,
+              width: width,
+              height: height
+            )
     end)
   end
 
@@ -295,13 +348,18 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(images, fn images ->
       for {label, colorspace} <- images,
           String.upcase(colorspace) not in @rgb,
-          do: "#{label} is in the #{colorspace} colorspace."
+          do:
+            dgettext("rules", "%{label} is in the %{colorspace} colorspace.",
+              label: label,
+              colorspace: colorspace
+            )
     end)
   end
 
   defp artwork_alpha(probes) do
     if_any(measured(probes), fn images ->
-      for {label, _url, %{alpha: true}} <- images, do: "#{label} has an alpha channel."
+      for {label, _url, %{alpha: true}} <- images,
+          do: dgettext("rules", "%{label} has an alpha channel.", label: label)
     end)
   end
 
@@ -309,7 +367,9 @@ defmodule CheckMyFeed.Rules.Probes do
     images = for {label, _url, %{dpi: dpi}} <- measured(probes), dpi, do: {label, dpi}
 
     if_any(images, fn images ->
-      for {label, dpi} <- images, round(dpi) != 72, do: "#{label} is at #{round(dpi)} dpi."
+      for {label, dpi} <- images,
+          round(dpi) != 72,
+          do: dgettext("rules", "%{label} is at %{dpi} dpi.", label: label, dpi: round(dpi))
     end)
   end
 
@@ -333,14 +393,26 @@ defmodule CheckMyFeed.Rules.Probes do
   defp enclosure_reachable(probes) do
     if_any(enclosures(probes), fn enclosures ->
       for %{label: label, result: result} <- enclosures,
-          detail = unreachable(result),
-          do: "#{label}: the media file #{detail}."
+          detail = unreachable(label, result),
+          do: detail
     end)
   end
 
-  defp unreachable({:ok, %{status: status}}) when status in 200..299, do: nil
-  defp unreachable({:ok, %{status: status}}), do: "answers with HTTP #{status}"
-  defp unreachable({:error, reason}), do: "could not be reached: #{reason}"
+  defp unreachable(_label, {:ok, %{status: status}}) when status in 200..299, do: nil
+
+  defp unreachable(label, {:ok, %{status: status}}),
+    do:
+      dgettext("rules", "%{label}: the media file answers with HTTP %{status}.",
+        label: label,
+        status: status
+      )
+
+  defp unreachable(label, {:error, reason}),
+    do:
+      dgettext("rules", "%{label}: the media file could not be reached: %{reason}.",
+        label: label,
+        reason: reason
+      )
 
   defp enclosure_length(probes) do
     lengths =
@@ -351,7 +423,12 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(lengths, fn lengths ->
       for {label, feed_length, length} <- lengths,
           Integer.to_string(length) != String.trim(feed_length || ""),
-          do: "#{label}: the feed says #{inspect(feed_length)} bytes, the server #{length}."
+          do:
+            dgettext("rules", "%{label}: the feed says %{feed} bytes, the server %{server}.",
+              label: label,
+              feed: inspect(feed_length),
+              server: length
+            )
     end)
   end
 
@@ -365,7 +442,11 @@ defmodule CheckMyFeed.Rules.Probes do
       for {label, feed_type, type} <- types,
           base_type(type) != base_type(feed_type || ""),
           do:
-            "#{label}: the feed says #{inspect(feed_type)}, the server #{inspect(base_type(type))}."
+            dgettext("rules", "%{label}: the feed says %{feed}, the server %{server}.",
+              label: label,
+              feed: inspect(feed_type),
+              server: inspect(base_type(type))
+            )
     end)
   end
 
@@ -385,14 +466,19 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(audio(probes), fn files ->
       for %{label: label, result: {:error, reason}} <- files,
           is_binary(reason),
-          do: "#{label}: the media file could not be downloaded: #{reason}."
+          do:
+            dgettext("rules", "%{label}: the media file could not be downloaded: %{reason}.",
+              label: label,
+              reason: reason
+            )
     end)
   end
 
   defp audio_streamable(probes) do
     if_any(audio(probes), fn files ->
       for %{label: label, result: {:error, :index_at_end}} <- files,
-          do: "#{label}: the MP4 file keeps its index at the end."
+          do:
+            dgettext("rules", "%{label}: the MP4 file keeps its index at the end.", label: label)
     end)
   end
 
@@ -400,7 +486,7 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(audio_measured(probes), fn files ->
       for {label, %{codec: codec}} <- files,
           codec not in @audio_codecs,
-          do: "#{label} is #{codec} audio."
+          do: dgettext("rules", "%{label} is %{codec} audio.", label: label, codec: codec)
     end)
   end
 
@@ -411,13 +497,16 @@ defmodule CheckMyFeed.Rules.Probes do
           do: {label, file}
 
     if_any(files, fn files ->
-      for {label, file} <- files, detail = aac_hint(file), do: "#{label} #{detail}."
+      for {label, file} <- files, detail = aac_hint(label, file), do: detail
     end)
   end
 
-  defp aac_hint(%{codec: "mp3"}), do: "is MP3"
-  defp aac_hint(%{codec: "aac", container: "adts"}), do: "is AAC in ADTS"
-  defp aac_hint(_file), do: nil
+  defp aac_hint(label, %{codec: "mp3"}), do: dgettext("rules", "%{label} is MP3.", label: label)
+
+  defp aac_hint(label, %{codec: "aac", container: "adts"}),
+    do: dgettext("rules", "%{label} is AAC in ADTS.", label: label)
+
+  defp aac_hint(_label, _file), do: nil
 
   defp audio_sample_rate(probes) do
     files =
@@ -428,7 +517,11 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(files, fn files ->
       for {label, rate} <- files,
           rate not in (@low_sample_rates ++ @high_sample_rates),
-          do: "#{label} has a sample rate of #{rate / 1000} kHz."
+          do:
+            dgettext("rules", "%{label} has a sample rate of %{rate} kHz.",
+              label: label,
+              rate: rate / 1000
+            )
     end)
   end
 
@@ -445,8 +538,12 @@ defmodule CheckMyFeed.Rules.Probes do
           range = @bit_rates[{channels, band}],
           kbps not in range,
           do:
-            "#{label} has #{kbps} kbps (#{if channels == 1, do: "mono", else: "stereo"}); " <>
-              "Apple's range is #{range.first}-#{range.last} kbps."
+            bit_rate_problem(channels,
+              label: label,
+              kbps: kbps,
+              first: range.first,
+              last: range.last
+            )
     end)
   end
 
@@ -463,7 +560,7 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(files, fn files ->
       for {label, lufs, file} <- files,
           abs(lufs - @loudness) > @loudness_tolerance,
-          do: "#{label} measures #{Float.round(lufs * 1.0, 1)} LKFS#{measured_on(file)}."
+          do: loudness_problem(file, label: label, value: Float.round(lufs * 1.0, 1))
     end)
   end
 
@@ -476,12 +573,45 @@ defmodule CheckMyFeed.Rules.Probes do
     if_any(files, fn files ->
       for {label, peak, file} <- files,
           peak > @max_true_peak,
-          do: "#{label} peaks at #{Float.round(peak * 1.0, 1)} dBFS#{measured_on(file)}."
+          do: true_peak_problem(file, label: label, value: Float.round(peak * 1.0, 1))
     end)
   end
 
-  defp measured_on(%{seconds: seconds}) when is_number(seconds),
-    do: " (on the first #{round(seconds)} seconds)"
+  defp bit_rate_problem(1, binds),
+    do:
+      dgettext(
+        "rules",
+        "%{label} has %{kbps} kbps (mono); Apple's range is %{first}-%{last} kbps.",
+        binds
+      )
 
-  defp measured_on(_file), do: ""
+  defp bit_rate_problem(_stereo, binds),
+    do:
+      dgettext(
+        "rules",
+        "%{label} has %{kbps} kbps (stereo); Apple's range is %{first}-%{last} kbps.",
+        binds
+      )
+
+  defp loudness_problem(%{seconds: seconds}, binds) when is_number(seconds),
+    do:
+      dgettext(
+        "rules",
+        "%{label} measures %{value} LKFS (on the first %{seconds} seconds).",
+        [seconds: round(seconds)] ++ binds
+      )
+
+  defp loudness_problem(_file, binds),
+    do: dgettext("rules", "%{label} measures %{value} LKFS.", binds)
+
+  defp true_peak_problem(%{seconds: seconds}, binds) when is_number(seconds),
+    do:
+      dgettext(
+        "rules",
+        "%{label} peaks at %{value} dBFS (on the first %{seconds} seconds).",
+        [seconds: round(seconds)] ++ binds
+      )
+
+  defp true_peak_problem(_file, binds),
+    do: dgettext("rules", "%{label} peaks at %{value} dBFS.", binds)
 end

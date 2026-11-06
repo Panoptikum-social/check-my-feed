@@ -401,4 +401,37 @@ defmodule CheckMyFeedTest do
       assert finding.severity == :info
     end
   end
+
+  describe "locale" do
+    @no_title_no_description """
+    <rss version="2.0"><channel><title>T</title><link>https://example.com</link>
+    <description>D</description><item><guid>1</guid></item></channel></rss>
+    """
+
+    test "descriptions and details come in the chosen language" do
+      assert {:ok, report} = CheckMyFeed.check(@no_title_no_description, locale: "de")
+      finding = Enum.find(report.findings, &(&1.rule_id == "rss2.item.title_or_description"))
+      assert finding.detail == "Episode 1 hat weder <title> noch <description>."
+      assert finding.description =~ "Jedes <item> braucht"
+    end
+
+    test "English by default and for unknown locales" do
+      for opts <- [[], [locale: "xx"]] do
+        assert {:ok, report} = CheckMyFeed.check(@no_title_no_description, opts)
+        finding = Enum.find(report.findings, &(&1.rule_id == "rss2.item.title_or_description"))
+        assert finding.detail == "Item 1 has neither <title> nor <description>."
+      end
+    end
+
+    test "the caller's locale stays as it was" do
+      Gettext.put_locale(CheckMyFeed.Gettext, "en")
+      CheckMyFeed.check(@no_title_no_description, locale: "de")
+      assert Gettext.get_locale(CheckMyFeed.Gettext) == "en"
+    end
+
+    test "standard names" do
+      assert CheckMyFeed.standard_name(:apple, locale: "de") == "Apple Podcasts"
+      assert CheckMyFeed.standard_name(:something) == "something"
+    end
+  end
 end

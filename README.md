@@ -19,7 +19,7 @@ verify pixel sizes, file types or loudness.
 ```elixir
 def deps do
   [
-    {:check_my_feed, "~> 0.5.0"}
+    {:check_my_feed, "~> 0.6.0"}
   ]
 end
 ```
@@ -42,8 +42,23 @@ Enum.map(report.passed, & &1.id)
 Enum.map(report.not_applicable, & &1.id)
 ```
 
-`CheckMyFeed.check/1` returns `{:error, {:invalid_xml, reason}}` if the
+`CheckMyFeed.check/2` returns `{:error, {:invalid_xml, reason}}` if the
 document cannot be parsed at all.
+
+## Languages
+
+Rule descriptions, finding details and rule set names come in English (the
+default) or German. Pass the locale to each call:
+
+```elixir
+{:ok, report} = CheckMyFeed.check(xml, locale: "de")
+CheckMyFeed.check_probes(probes, locale: "de")
+CheckMyFeed.standard_name(:apple, locale: "de")
+```
+
+`CheckMyFeed.locales/0` lists the available languages; anything else falls
+back to English. The labels you pass in probes (`"Episode 1"`) appear in the
+details as they are, so pass them in the same language.
 
 ## Probing what the feed points to
 
@@ -51,7 +66,7 @@ Some requirements can't be seen in the feed text: artwork size, file type,
 colorspace or transparency, whether the media files are reachable with the
 length and type the feed states, and the audio itself (format, bit rate,
 sample rate, loudness, true peak). The library still downloads nothing: you
-take the measurements and `CheckMyFeed.check_probes/1` judges them, with the
+take the measurements and `CheckMyFeed.check_probes/2` judges them, with the
 same kind of report (Apple artwork and audio rules, RSS 2.0 enclosure rules).
 Only the rules for the keys you pass (`:artwork`, `:enclosures`, `:audio`)
 run.

@@ -7,6 +7,8 @@ defmodule CheckMyFeed.Rules.Apple do
   Assumes the conventional `itunes:` namespace prefix.
   """
 
+  use Gettext, backend: CheckMyFeed.Gettext
+
   alias CheckMyFeed.{Feed, Rule}
   alias CheckMyFeed.Rules.AppleCategories
 
@@ -46,233 +48,311 @@ defmodule CheckMyFeed.Rules.Apple do
         "apple.namespace",
         :error,
         @tags,
-        "The <rss> element must declare xmlns:itunes=\"#{@itunes_namespace}\" exactly " <>
-          "(case sensitive). Without it Apple Podcasts ignores every itunes: tag.",
+        dgettext(
+          "rules",
+          "The <rss> element must declare xmlns:itunes=\"%{namespace}\" exactly " <>
+            "(case sensitive). Without it Apple Podcasts ignores every itunes: tag.",
+          namespace: @itunes_namespace
+        ),
         &namespace/1
       ),
       rule(
         "apple.channel.image",
         :error,
         @artwork,
-        "The channel needs artwork: an <itunes:image> element with an href. " <>
-          "Apple Podcasts won't list a show without a cover.",
+        dgettext(
+          "rules",
+          "The channel needs artwork: an <itunes:image> element with an href. " <>
+            "Apple Podcasts won't list a show without a cover."
+        ),
         &channel_image/1
       ),
       rule(
         "apple.channel.image.format",
         :warning,
         @artwork,
-        "Show and episode artwork must be a PNG or JPG image, and the file extension " <>
-          "must match. Apple also wants it square, 1400 to 3000 pixels per side, without " <>
-          "an alpha channel. (Only the extension is checked here, the image isn't downloaded.)",
+        dgettext(
+          "rules",
+          "Show and episode artwork must be a PNG or JPG image, and the file extension " <>
+            "must match. Apple also wants it square, 1400 to 3000 pixels per side, without " <>
+            "an alpha channel. (Only the extension is checked here, the image isn't downloaded.)"
+        ),
         &image_format/1
       ),
       rule(
         "apple.channel.language",
         :error,
         @tags,
-        "The channel must declare its <language> as an ISO 639 code. Apple Podcasts " <>
-          "fails validation for a missing or invalid language.",
+        dgettext(
+          "rules",
+          "The channel must declare its <language> as an ISO 639 code. Apple Podcasts " <>
+            "fails validation for a missing or invalid language."
+        ),
         &channel_language/1
       ),
       rule(
         "apple.channel.category",
         :error,
         @categories,
-        "A show needs at least one <itunes:category> element.",
+        dgettext("rules", "A show needs at least one <itunes:category> element."),
         &channel_category_missing/1
       ),
       rule(
         "apple.channel.category.count",
         :info,
         @categories,
-        "Apple Podcasts lists a show in at most two categories and only reads the first " <>
-          "category and subcategory from the feed; any further ones are ignored.",
+        dgettext(
+          "rules",
+          "Apple Podcasts lists a show in at most two categories and only reads the first " <>
+            "category and subcategory from the feed; any further ones are ignored."
+        ),
         &channel_category_count/1
       ),
       rule(
         "apple.channel.category.taxonomy",
         :warning,
         @categories,
-        "Categories and subcategories must come from Apple's list, and a subcategory " <>
-          "must be nested inside its own parent category.",
+        dgettext(
+          "rules",
+          "Categories and subcategories must come from Apple's list, and a subcategory " <>
+            "must be nested inside its own parent category."
+        ),
         &channel_category_taxonomy/1
       ),
       rule(
         "apple.channel.explicit",
         :error,
         @tags,
-        "The channel must have <itunes:explicit> set to true or false (the older yes/no values are deprecated).",
+        dgettext(
+          "rules",
+          "The channel must have <itunes:explicit> set to true or false " <>
+            "(the older yes/no values are deprecated)."
+        ),
         &channel_explicit/1
       ),
       rule(
         "apple.channel.type",
         :warning,
         @tags,
-        "<itunes:type> must be episodic or serial.",
+        dgettext("rules", "<itunes:type> must be episodic or serial."),
         &channel_type/1
       ),
       rule(
         "apple.description.length",
         :warning,
         @tags,
-        "A show description may be up to #{@channel_description_bytes} bytes, " <>
-          "an episode description up to #{@item_description_characters} characters.",
+        dgettext(
+          "rules",
+          "A show description may be up to %{bytes} bytes, " <>
+            "an episode description up to %{characters} characters.",
+          bytes: @channel_description_bytes,
+          characters: @item_description_characters
+        ),
         &description_length/1
       ),
       rule(
         "apple.short_text.length",
         :warning,
         @tags,
-        "Tag values such as <title>, <itunes:author> or <link> are limited to " <>
-          "#{@short_text_characters} characters.",
+        dgettext(
+          "rules",
+          "Tag values such as <title>, <itunes:author> or <link> are limited to " <>
+            "%{characters} characters.",
+          characters: @short_text_characters
+        ),
         &short_text_length/1
       ),
       rule(
         "apple.block_complete",
         :info,
         @tags,
-        "<itunes:block> and <itunes:complete> only take effect with the value Yes.",
+        dgettext(
+          "rules",
+          "<itunes:block> and <itunes:complete> only take effect with the value Yes."
+        ),
         &block_complete/1
       ),
       rule(
         "apple.channel.episodes",
         :error,
         @requirements,
-        "A feed needs at least one episode.",
+        dgettext("rules", "A feed needs at least one episode."),
         &channel_episodes/1
       ),
       rule(
         "apple.item.title",
         :error,
         @tags,
-        "Every episode needs a <title>, without the episode or season number and " <>
-          "without repeating the show title.",
+        dgettext(
+          "rules",
+          "Every episode needs a <title>, without the episode or season number and " <>
+            "without repeating the show title."
+        ),
         &item_title/1
       ),
       rule(
         "apple.item.pubdate",
         :info,
         @tags,
-        "Episodes should have a <pubDate> in RFC 2822 format, e.g. Sat, 01 Apr 2023 19:00:00 GMT.",
+        dgettext(
+          "rules",
+          "Episodes should have a <pubDate> in RFC 2822 format, e.g. Sat, 01 Apr 2023 19:00:00 GMT."
+        ),
         &item_pubdate/1
       ),
       rule(
         "apple.item.explicit",
         :warning,
         @tags,
-        "An episode's <itunes:explicit> must be true or false.",
+        dgettext("rules", "An episode's <itunes:explicit> must be true or false."),
         &item_explicit/1
       ),
       rule(
         "apple.item.guid",
         :error,
         @requirements,
-        "Every episode needs a <guid> that never changes. Apple uses it to tell " <>
-          "episodes apart, so a changing guid re-publishes the episode as a new one. " <>
-          "(Without a guid Apple falls back to the enclosure URL, which then must never change.)",
+        dgettext(
+          "rules",
+          "Every episode needs a <guid> that never changes. Apple uses it to tell " <>
+            "episodes apart, so a changing guid re-publishes the episode as a new one. " <>
+            "(Without a guid Apple falls back to the enclosure URL, which then must never change.)"
+        ),
         &item_guid/1
       ),
       rule(
         "apple.item.guid.unique",
         :error,
         @requirements,
-        "Each episode's <guid> must be unique within the feed, otherwise episodes get merged or dropped.",
+        dgettext(
+          "rules",
+          "Each episode's <guid> must be unique within the feed, otherwise episodes get merged or dropped."
+        ),
         &item_guid_unique/1
       ),
       rule(
         "apple.item.enclosure",
         :error,
         @requirements,
-        "Every episode needs exactly one <enclosure> pointing to its media file.",
+        dgettext(
+          "rules",
+          "Every episode needs exactly one <enclosure> pointing to its media file."
+        ),
         &item_enclosure/1
       ),
       rule(
         "apple.enclosure.length",
         :error,
         @requirements,
-        "The enclosure length is the file size in bytes and must be a whole number.",
+        dgettext(
+          "rules",
+          "The enclosure length is the file size in bytes and must be a whole number."
+        ),
         &enclosure_length/1
       ),
       rule(
         "apple.enclosure.url",
         :warning,
         @requirements,
-        "The enclosure url must be an http(s) URL without non-ASCII characters.",
+        dgettext(
+          "rules",
+          "The enclosure url must be an http(s) URL without non-ASCII characters."
+        ),
         &enclosure_url/1
       ),
       rule(
         "apple.enclosure.extension",
         :warning,
         @tags,
-        "The enclosure url must end in the full file extension (#{Enum.join(@media_extensions, ", ")}); " <>
-          "Apple uses it to decide whether the content appears in the directory.",
+        dgettext(
+          "rules",
+          "The enclosure url must end in the full file extension (%{extensions}); " <>
+            "Apple uses it to decide whether the content appears in the directory.",
+          extensions: Enum.join(@media_extensions, ", ")
+        ),
         &enclosure_extension/1
       ),
       rule(
         "apple.enclosure.adts",
         :info,
         @requirements,
-        "AAC in the ADTS format (.aac, audio/aac) is accepted, but Apple recommends AAC " <>
-          "in an MP4 container (.m4a) for efficient streaming and accurate seeking.",
+        dgettext(
+          "rules",
+          "AAC in the ADTS format (.aac, audio/aac) is accepted, but Apple recommends AAC " <>
+            "in an MP4 container (.m4a) for efficient streaming and accurate seeking."
+        ),
         &enclosure_adts/1
       ),
       rule(
         "apple.enclosure.type.format",
         :error,
         @requirements,
-        "The enclosure type must be a MIME type such as audio/mpeg.",
+        dgettext("rules", "The enclosure type must be a MIME type such as audio/mpeg."),
         &enclosure_type_format/1
       ),
       rule(
         "apple.enclosure.type.supported",
         :warning,
         @requirements,
-        "Apple Podcasts supports the enclosure types #{Enum.join(@media_types, ", ")} " <>
-          "(plus AAC in ADTS, audio/aac); other types are ignored.",
+        dgettext(
+          "rules",
+          "Apple Podcasts supports the enclosure types %{types} " <>
+            "(plus AAC in ADTS, audio/aac); other types are ignored.",
+          types: Enum.join(@media_types, ", ")
+        ),
         &enclosure_type_supported/1
       ),
       rule(
         "apple.item.episode_type",
         :warning,
         @tags,
-        "<itunes:episodeType> must be full, trailer or bonus.",
+        dgettext("rules", "<itunes:episodeType> must be full, trailer or bonus."),
         &item_episode_type/1
       ),
       rule(
         "apple.item.numbering",
         :warning,
         @tags,
-        "<itunes:episode> and <itunes:season> must be positive whole numbers.",
+        dgettext("rules", "<itunes:episode> and <itunes:season> must be positive whole numbers."),
         &item_numbering/1
       ),
       rule(
         "apple.item.numbering.serial",
         :error,
         @tags,
-        "A serial show (<itunes:type>serial) needs an <itunes:episode> number on every full episode.",
+        dgettext(
+          "rules",
+          "A serial show (<itunes:type>serial) needs an <itunes:episode> number on every full episode."
+        ),
         &item_numbering_serial/1
       ),
       rule(
         "apple.item.numbering.duplicates",
         :warning,
         @tags,
-        "Two full episodes shouldn't share the same season and episode number.",
+        dgettext(
+          "rules",
+          "Two full episodes shouldn't share the same season and episode number."
+        ),
         &item_numbering_duplicates/1
       ),
       rule(
         "apple.item.numbering.consistency",
         :info,
         @tags,
-        "If some full episodes carry an <itunes:episode> number, the others should too, " <>
-          "otherwise apps can't order them reliably.",
+        dgettext(
+          "rules",
+          "If some full episodes carry an <itunes:episode> number, the others should too, " <>
+            "otherwise apps can't order them reliably."
+        ),
         &item_numbering_consistency/1
       ),
       rule(
         "apple.item.transcript",
         :warning,
         @tags,
-        "A <podcast:transcript> needs a url and a type of #{Enum.join(@transcript_types, ", ")}.",
+        dgettext("rules", "A <podcast:transcript> needs a url and a type of %{types}.",
+          types: Enum.join(@transcript_types, ", ")
+        ),
         &item_transcript/1
       )
     ]
@@ -305,9 +385,19 @@ defmodule CheckMyFeed.Rules.Apple do
   defp namespace(%Feed{root: root} = feed) do
     with_channel(feed, fn _channel ->
       case Feed.attr(root, :"xmlns:itunes") do
-        @itunes_namespace -> []
-        nil -> ["The <rss> element has no xmlns:itunes declaration."]
-        other -> ["xmlns:itunes is #{inspect(other)}, expected #{inspect(@itunes_namespace)}."]
+        @itunes_namespace ->
+          []
+
+        nil ->
+          [dgettext("rules", "The <rss> element has no xmlns:itunes declaration.")]
+
+        other ->
+          [
+            dgettext("rules", "xmlns:itunes is %{value}, expected %{expected}.",
+              value: inspect(other),
+              expected: inspect(@itunes_namespace)
+            )
+          ]
       end
     end)
   end
@@ -317,7 +407,7 @@ defmodule CheckMyFeed.Rules.Apple do
       image = Feed.child(channel, :"itunes:image")
 
       if blank?(Feed.attr(image, :href)),
-        do: ["Channel has no <itunes:image> with an href."],
+        do: [dgettext("rules", "Channel has no <itunes:image> with an href.")],
         else: []
     end)
   end
@@ -326,9 +416,14 @@ defmodule CheckMyFeed.Rules.Apple do
     with_channel(feed, fn channel ->
       episodes =
         for {item, index} <- numbered_items(feed),
-            do: {"Item #{index} artwork", Feed.attr(Feed.child(item, :"itunes:image"), :href)}
+            do:
+              {dgettext("rules", "Item %{index} artwork", index: index),
+               Feed.attr(Feed.child(item, :"itunes:image"), :href)}
 
-      [{"Artwork", Feed.attr(Feed.child(channel, :"itunes:image"), :href)} | episodes]
+      [
+        {dgettext("rules", "Artwork"), Feed.attr(Feed.child(channel, :"itunes:image"), :href)}
+        | episodes
+      ]
       |> Enum.reject(fn {_label, href} -> blank?(href) end)
       |> if_any(&Enum.flat_map(&1, fn {label, href} -> image_extension_problems(label, href) end))
     end)
@@ -338,7 +433,15 @@ defmodule CheckMyFeed.Rules.Apple do
     with false <- blank?(href),
          extension when extension != "" <- href |> URI.parse() |> Map.get(:path) |> ext(),
          false <- extension in @image_extensions do
-      ["#{label} #{href} has the extension #{extension}, expected .jpg, .jpeg or .png."]
+      [
+        dgettext(
+          "rules",
+          "%{label} %{href} has the extension %{extension}, expected .jpg, .jpeg or .png.",
+          label: label,
+          href: href,
+          extension: extension
+        )
+      ]
     else
       _ -> []
     end
@@ -351,13 +454,17 @@ defmodule CheckMyFeed.Rules.Apple do
     with_channel(feed, fn channel ->
       case Feed.text(Feed.child(channel, :language)) do
         nil ->
-          ["Channel has no <language>."]
+          [dgettext("rules", "Channel has no <language>.")]
 
         language ->
           if language =~ ~r/^[a-z]{2,3}(-[a-z0-9]+)*$/i,
             do: [],
             else: [
-              "<language> is #{inspect(language)}, expected an ISO 639 code such as en or de-AT."
+              dgettext(
+                "rules",
+                "<language> is %{value}, expected an ISO 639 code such as en or de-AT.",
+                value: inspect(language)
+              )
             ]
       end
     end)
@@ -366,7 +473,7 @@ defmodule CheckMyFeed.Rules.Apple do
   defp channel_category_missing(feed) do
     with_channel(feed, fn channel ->
       if Feed.children(channel, :"itunes:category") == [],
-        do: ["Channel has no <itunes:category>."],
+        do: [dgettext("rules", "Channel has no <itunes:category>.")],
         else: []
     end)
   end
@@ -374,9 +481,18 @@ defmodule CheckMyFeed.Rules.Apple do
   defp channel_category_count(feed) do
     with_channel(feed, fn channel ->
       case length(Feed.children(channel, :"itunes:category")) do
-        0 -> :not_applicable
-        n when n > 2 -> ["Channel has #{n} categories, Apple only lists a show in two."]
-        _ -> []
+        0 ->
+          :not_applicable
+
+        n when n > 2 ->
+          [
+            dgettext("rules", "Channel has %{count} categories, Apple only lists a show in two.",
+              count: n
+            )
+          ]
+
+        _ ->
+          []
       end
     end)
   end
@@ -397,13 +513,17 @@ defmodule CheckMyFeed.Rules.Apple do
   defp category_problems(taxonomy, name, category) do
     case Map.fetch(taxonomy, name) do
       :error ->
-        ["#{inspect(name)} is not an Apple Podcasts category."]
+        [dgettext("rules", "%{name} is not an Apple Podcasts category.", name: inspect(name))]
 
       {:ok, subcategories} ->
         for sub <- Feed.children(category, :"itunes:category"),
             sub_name = Feed.attr(sub, :text),
             sub_name not in subcategories,
-            do: "#{inspect(sub_name)} is not a subcategory of #{inspect(name)}."
+            do:
+              dgettext("rules", "%{sub} is not a subcategory of %{name}.",
+                sub: inspect(sub_name),
+                name: inspect(name)
+              )
     end
   end
 
@@ -411,12 +531,16 @@ defmodule CheckMyFeed.Rules.Apple do
     with_channel(feed, fn channel ->
       case Feed.text(Feed.child(channel, :"itunes:explicit")) do
         nil ->
-          ["Channel has no <itunes:explicit>."]
+          [dgettext("rules", "Channel has no <itunes:explicit>.")]
 
         value ->
           if String.downcase(value) in ["true", "false"],
             do: [],
-            else: ["<itunes:explicit> is #{inspect(value)}, expected \"true\" or \"false\"."]
+            else: [
+              dgettext("rules", "<itunes:explicit> is %{value}, expected \"true\" or \"false\".",
+                value: inspect(value)
+              )
+            ]
       end
     end)
   end
@@ -430,7 +554,11 @@ defmodule CheckMyFeed.Rules.Apple do
         type ->
           if String.downcase(type) in @show_types,
             do: [],
-            else: ["<itunes:type> is #{inspect(type)}, expected episodic or serial."]
+            else: [
+              dgettext("rules", "<itunes:type> is %{value}, expected episodic or serial.",
+                value: inspect(type)
+              )
+            ]
       end
     end)
   end
@@ -450,7 +578,10 @@ defmodule CheckMyFeed.Rules.Apple do
         show_problems =
           if show && byte_size(show) > @channel_description_bytes,
             do: [
-              "Channel <description> is #{byte_size(show)} bytes, the limit is #{@channel_description_bytes}."
+              dgettext("rules", "Channel <description> is %{bytes} bytes, the limit is %{limit}.",
+                bytes: byte_size(show),
+                limit: @channel_description_bytes
+              )
             ],
             else: []
 
@@ -458,7 +589,13 @@ defmodule CheckMyFeed.Rules.Apple do
           for {index, text} <- episodes,
               String.length(text) > @item_description_characters,
               do:
-                "Item #{index}: <description> is #{String.length(text)} characters, the limit is #{@item_description_characters}."
+                dgettext(
+                  "rules",
+                  "Item %{index}: <description> is %{characters} characters, the limit is %{limit}.",
+                  index: index,
+                  characters: String.length(text),
+                  limit: @item_description_characters
+                )
       end
     end)
   end
@@ -466,8 +603,8 @@ defmodule CheckMyFeed.Rules.Apple do
   defp short_text_length(feed) do
     with_channel(feed, fn channel ->
       [
-        {"Channel", channel}
-        | for({item, index} <- numbered_items(feed), do: {"Item #{index}", item})
+        {dgettext("rules", "Channel"), channel}
+        | for({item, index} <- numbered_items(feed), do: {item_label(index), item})
       ]
       |> Enum.flat_map(fn {label, parent} ->
         for tag <- @short_text_tags,
@@ -475,7 +612,14 @@ defmodule CheckMyFeed.Rules.Apple do
             text = Feed.text(node),
             String.length(text) > @short_text_characters,
             do:
-              "#{label}: <#{tag}> is #{String.length(text)} characters, the limit is #{@short_text_characters}."
+              dgettext(
+                "rules",
+                "%{label}: <%{tag}> is %{characters} characters, the limit is %{limit}.",
+                label: label,
+                tag: tag,
+                characters: String.length(text),
+                limit: @short_text_characters
+              )
       end)
     end)
   end
@@ -483,8 +627,8 @@ defmodule CheckMyFeed.Rules.Apple do
   defp block_complete(feed) do
     with_channel(feed, fn channel ->
       parents = [
-        {"Channel", channel}
-        | for({item, index} <- numbered_items(feed), do: {"Item #{index}", item})
+        {dgettext("rules", "Channel"), channel}
+        | for({item, index} <- numbered_items(feed), do: {item_label(index), item})
       ]
 
       values =
@@ -497,14 +641,19 @@ defmodule CheckMyFeed.Rules.Apple do
       if_any(values, fn values ->
         for {label, tag, value} <- values,
             String.downcase(value) not in ["yes", "no"],
-            do: "#{label}: <#{tag}> is #{inspect(value)}, only Yes has an effect."
+            do:
+              dgettext("rules", "%{label}: <%{tag}> is %{value}, only Yes has an effect.",
+                label: label,
+                tag: tag,
+                value: inspect(value)
+              )
       end)
     end)
   end
 
   defp channel_episodes(feed) do
     with_channel(feed, fn _channel ->
-      if feed.items == [], do: ["The feed has no episodes."], else: []
+      if feed.items == [], do: [dgettext("rules", "The feed has no episodes.")], else: []
     end)
   end
 
@@ -514,7 +663,7 @@ defmodule CheckMyFeed.Rules.Apple do
     if_any(numbered_items(feed), fn items ->
       for {item, index} <- items,
           Feed.text(Feed.child(item, :title)) == nil,
-          do: "Item #{index} has no <title>."
+          do: dgettext("rules", "Item %{index} has no <title>.", index: index)
     end)
   end
 
@@ -526,12 +675,18 @@ defmodule CheckMyFeed.Rules.Apple do
     end)
   end
 
-  defp pubdate_problem(index, nil), do: ["Item #{index} has no <pubDate>."]
+  defp pubdate_problem(index, nil),
+    do: [dgettext("rules", "Item %{index} has no <pubDate>.", index: index)]
 
   defp pubdate_problem(index, date) do
     if date =~ @rfc2822_date,
       do: [],
-      else: ["Item #{index}: <pubDate> #{inspect(date)} is not in RFC 2822 format."]
+      else: [
+        dgettext("rules", "Item %{index}: <pubDate> %{value} is not in RFC 2822 format.",
+          index: index,
+          value: inspect(date)
+        )
+      ]
   end
 
   defp item_explicit(feed) do
@@ -544,7 +699,12 @@ defmodule CheckMyFeed.Rules.Apple do
       for {index, value} <- values,
           String.downcase(value) not in ["true", "false"],
           do:
-            "Item #{index}: <itunes:explicit> is #{inspect(value)}, expected \"true\" or \"false\"."
+            dgettext(
+              "rules",
+              "Item %{index}: <itunes:explicit> is %{value}, expected \"true\" or \"false\".",
+              index: index,
+              value: inspect(value)
+            )
     end)
   end
 
@@ -552,7 +712,7 @@ defmodule CheckMyFeed.Rules.Apple do
     if_any(numbered_items(feed), fn items ->
       for {item, index} <- items,
           Feed.text(Feed.child(item, :guid)) == nil,
-          do: "Item #{index} has no <guid>."
+          do: dgettext("rules", "Item %{index} has no <guid>.", index: index)
     end)
   end
 
@@ -575,7 +735,10 @@ defmodule CheckMyFeed.Rules.Apple do
         |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
         |> Enum.filter(fn {_guid, indexes} -> length(indexes) > 1 end)
         |> Enum.map(fn {guid, indexes} ->
-          "The guid #{inspect(guid)} is used by items #{Enum.join(indexes, ", ")}."
+          dgettext("rules", "The guid %{guid} is used by items %{indexes}.",
+            guid: inspect(guid),
+            indexes: Enum.join(indexes, ", ")
+          )
         end)
     end
   end
@@ -589,10 +752,17 @@ defmodule CheckMyFeed.Rules.Apple do
   end
 
   defp enclosure_count_problem(_index, 1), do: []
-  defp enclosure_count_problem(index, 0), do: ["Item #{index} has no <enclosure>."]
+
+  defp enclosure_count_problem(index, 0),
+    do: [dgettext("rules", "Item %{index} has no <enclosure>.", index: index)]
 
   defp enclosure_count_problem(index, n),
-    do: ["Item #{index} has #{n} enclosures, Apple needs exactly one."]
+    do: [
+      dgettext("rules", "Item %{index} has %{count} enclosures, Apple needs exactly one.",
+        index: index,
+        count: n
+      )
+    ]
 
   defp enclosures(feed) do
     for {item, index} <- numbered_items(feed),
@@ -606,7 +776,11 @@ defmodule CheckMyFeed.Rules.Apple do
           length = Feed.attr(enclosure, :length),
           not blank?(length),
           not (length =~ ~r/^\d+$/),
-          do: "Item #{index}: enclosure length #{inspect(length)} is not a whole number."
+          do:
+            dgettext("rules", "Item %{index}: enclosure length %{value} is not a whole number.",
+              index: index,
+              value: inspect(length)
+            )
     end)
   end
 
@@ -626,10 +800,17 @@ defmodule CheckMyFeed.Rules.Apple do
     [
       if(scheme in ["http", "https"],
         do: nil,
-        else: "Item #{index}: enclosure url #{inspect(url)} is not an http(s) URL."
+        else:
+          dgettext("rules", "Item %{index}: enclosure url %{url} is not an http(s) URL.",
+            index: index,
+            url: inspect(url)
+          )
       ),
       if(url =~ ~r/[^\x00-\x7F]/,
-        do: "Item #{index}: enclosure url contains non-ASCII characters.",
+        do:
+          dgettext("rules", "Item %{index}: enclosure url contains non-ASCII characters.",
+            index: index
+          ),
         else: nil
       )
     ]
@@ -643,9 +824,7 @@ defmodule CheckMyFeed.Rules.Apple do
           not blank?(url),
           extension = url |> URI.parse() |> Map.get(:path) |> ext(),
           extension not in [@adts_extension | @media_extensions],
-          do:
-            "Item #{index}: enclosure url #{inspect(url)} " <>
-              if(extension == "", do: "has no file extension.", else: "ends in #{extension}.")
+          do: extension_problem(index, url, extension)
     end)
   end
 
@@ -655,7 +834,7 @@ defmodule CheckMyFeed.Rules.Apple do
           type = String.downcase(Feed.attr(enclosure, :type) || ""),
           extension = (Feed.attr(enclosure, :url) || "") |> URI.parse() |> Map.get(:path) |> ext(),
           type == @adts_type or extension == @adts_extension,
-          do: "Item #{index}: the enclosure looks like ADTS AAC."
+          do: dgettext("rules", "Item %{index}: the enclosure looks like ADTS AAC.", index: index)
     end)
   end
 
@@ -665,7 +844,11 @@ defmodule CheckMyFeed.Rules.Apple do
           type = Feed.attr(enclosure, :type),
           not blank?(type),
           not (type =~ ~r/^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/i),
-          do: "Item #{index}: enclosure type #{inspect(type)} is not a MIME type."
+          do:
+            dgettext("rules", "Item %{index}: enclosure type %{type} is not a MIME type.",
+              index: index,
+              type: inspect(type)
+            )
     end)
   end
 
@@ -676,7 +859,13 @@ defmodule CheckMyFeed.Rules.Apple do
           not blank?(type),
           String.downcase(type) not in [@adts_type | @media_types],
           type =~ ~r/\//,
-          do: "Item #{index}: enclosure type #{inspect(type)} is not one Apple Podcasts plays."
+          do:
+            dgettext(
+              "rules",
+              "Item %{index}: enclosure type %{type} is not one Apple Podcasts plays.",
+              index: index,
+              type: inspect(type)
+            )
     end)
   end
 
@@ -690,7 +879,12 @@ defmodule CheckMyFeed.Rules.Apple do
       for {index, type} <- types,
           type not in @episode_types,
           do:
-            "Item #{index}: <itunes:episodeType> is #{inspect(type)}, expected full, trailer or bonus."
+            dgettext(
+              "rules",
+              "Item %{index}: <itunes:episodeType> is %{value}, expected full, trailer or bonus.",
+              index: index,
+              value: inspect(type)
+            )
     end)
   end
 
@@ -704,7 +898,14 @@ defmodule CheckMyFeed.Rules.Apple do
     if_any(values, fn values ->
       for {index, tag, value} <- values,
           not (value =~ ~r/^[1-9]\d*$/),
-          do: "Item #{index}: <#{tag}> is #{inspect(value)}, expected a positive whole number."
+          do:
+            dgettext(
+              "rules",
+              "Item %{index}: <%{tag}> is %{value}, expected a positive whole number.",
+              index: index,
+              tag: tag,
+              value: inspect(value)
+            )
     end)
   end
 
@@ -713,7 +914,7 @@ defmodule CheckMyFeed.Rules.Apple do
       if String.downcase(Feed.text(Feed.child(channel, :"itunes:type")) || "") == "serial" do
         for {item, index} <- full_episodes(feed),
             Feed.text(Feed.child(item, :"itunes:episode")) == nil,
-            do: "Item #{index} has no <itunes:episode>."
+            do: dgettext("rules", "Item %{index} has no <itunes:episode>.", index: index)
       else
         :not_applicable
       end
@@ -738,13 +939,18 @@ defmodule CheckMyFeed.Rules.Apple do
 
     [
       if(blank?(Feed.attr(transcript, :url)),
-        do: "Item #{index}: <podcast:transcript> has no url.",
+        do: dgettext("rules", "Item %{index}: <podcast:transcript> has no url.", index: index),
         else: nil
       ),
       if(type not in @transcript_types,
         do:
-          "Item #{index}: <podcast:transcript> type is #{inspect(type)}, expected " <>
-            Enum.join(@transcript_types, ", ") <> ".",
+          dgettext(
+            "rules",
+            "Item %{index}: <podcast:transcript> type is %{type}, expected %{types}.",
+            index: index,
+            type: inspect(type),
+            types: Enum.join(@transcript_types, ", ")
+          ),
         else: nil
       )
     ]
@@ -777,10 +983,7 @@ defmodule CheckMyFeed.Rules.Apple do
         |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
         |> Enum.filter(fn {_key, indexes} -> length(indexes) > 1 end)
         |> Enum.map(fn {{season, episode}, indexes} ->
-          where =
-            if season, do: "season #{season}, episode #{episode}", else: "episode #{episode}"
-
-          "Items #{Enum.join(indexes, ", ")} all claim #{where}."
+          duplicate_problem(Enum.join(indexes, ", "), season, episode)
         end)
     end
   end
@@ -802,13 +1005,62 @@ defmodule CheckMyFeed.Rules.Apple do
 
       true ->
         indexes = unnumbered |> Enum.map(&elem(&1, 1)) |> Enum.take(5) |> Enum.join(", ")
-        more = if length(unnumbered) > 5, do: " and #{length(unnumbered) - 5} more", else: ""
-
-        [
-          "#{length(numbered)} full episodes have <itunes:episode>, #{length(unnumbered)} " <>
-            "don't (items #{indexes}#{more})."
-        ]
+        [consistency_problem(length(numbered), length(unnumbered), indexes)]
     end
+  end
+
+  defp item_label(index), do: dgettext("rules", "Item %{index}", index: index)
+
+  defp extension_problem(index, url, ""),
+    do:
+      dgettext("rules", "Item %{index}: enclosure url %{url} has no file extension.",
+        index: index,
+        url: inspect(url)
+      )
+
+  defp extension_problem(index, url, extension),
+    do:
+      dgettext("rules", "Item %{index}: enclosure url %{url} ends in %{extension}.",
+        index: index,
+        url: inspect(url),
+        extension: extension
+      )
+
+  defp duplicate_problem(indexes, nil, episode),
+    do:
+      dgettext("rules", "Items %{indexes} all claim episode %{episode}.",
+        indexes: indexes,
+        episode: episode
+      )
+
+  defp duplicate_problem(indexes, season, episode),
+    do:
+      dgettext("rules", "Items %{indexes} all claim season %{season}, episode %{episode}.",
+        indexes: indexes,
+        season: season,
+        episode: episode
+      )
+
+  defp consistency_problem(numbered, unnumbered, indexes) when unnumbered > 5 do
+    dgettext(
+      "rules",
+      "%{numbered} full episodes have <itunes:episode>, %{unnumbered} don't " <>
+        "(items %{indexes} and %{more} more).",
+      numbered: numbered,
+      unnumbered: unnumbered,
+      indexes: indexes,
+      more: unnumbered - 5
+    )
+  end
+
+  defp consistency_problem(numbered, unnumbered, indexes) do
+    dgettext(
+      "rules",
+      "%{numbered} full episodes have <itunes:episode>, %{unnumbered} don't (items %{indexes}).",
+      numbered: numbered,
+      unnumbered: unnumbered,
+      indexes: indexes
+    )
   end
 
   defp blank?(value), do: value in [nil, ""]

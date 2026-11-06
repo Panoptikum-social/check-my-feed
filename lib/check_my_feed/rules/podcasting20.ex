@@ -11,6 +11,8 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
   is taken from the namespace declaration on `<rss>`.
   """
 
+  use Gettext, backend: CheckMyFeed.Gettext
+
   alias CheckMyFeed.{Feed, Rule}
 
   @namespaces [
@@ -68,178 +70,254 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
         "p20.namespace",
         :error,
         "1.0.md",
-        "A feed using Podcasting 2.0 tags must declare the namespace on <rss>: " <>
-          "xmlns:podcast=\"#{hd(@namespaces)}\". Without it apps may ignore every podcast: tag.",
+        dgettext(
+          "rules",
+          "A feed using Podcasting 2.0 tags must declare the namespace on <rss>: " <>
+            "xmlns:podcast=\"%{namespace}\". Without it apps may ignore every podcast: tag.",
+          namespace: hd(@namespaces)
+        ),
         &namespace/1
       ),
       rule(
         "p20.guid.missing",
         :info,
         "tags/guid.md",
-        "<podcast:guid> gives the show an identifier that stays the same when it moves " <>
-          "to another host. It's generated once from the feed URL and then kept.",
+        dgettext(
+          "rules",
+          "<podcast:guid> gives the show an identifier that stays the same when it moves " <>
+            "to another host. It's generated once from the feed URL and then kept."
+        ),
         &guid_missing/1
       ),
       rule(
         "p20.guid",
         :error,
         "tags/guid.md",
-        "<podcast:guid> must be a UUID version 5 (36 characters with four hyphens).",
+        dgettext(
+          "rules",
+          "<podcast:guid> must be a UUID version 5 (36 characters with four hyphens)."
+        ),
         &guid/1
       ),
       rule(
         "p20.locked.missing",
         :info,
         "tags/locked.md",
-        "<podcast:locked>yes</podcast:locked> tells other hosting platforms not to " <>
-          "import the feed, which protects the show against being taken over.",
+        dgettext(
+          "rules",
+          "<podcast:locked>yes</podcast:locked> tells other hosting platforms not to " <>
+            "import the feed, which protects the show against being taken over."
+        ),
         &locked_missing/1
       ),
       rule(
         "p20.locked",
         :error,
         "tags/locked.md",
-        "<podcast:locked> must be \"yes\" or \"no\"; its optional owner attribute is an email address.",
+        dgettext(
+          "rules",
+          "<podcast:locked> must be \"yes\" or \"no\"; " <>
+            "its optional owner attribute is an email address."
+        ),
         &locked/1
       ),
       rule(
         "p20.single",
         :error,
         "1.0.md",
-        "Some tags may appear only once: guid, locked and medium in the channel; " <>
-          "chapters, season and episode in an item; license once per channel or item.",
+        dgettext(
+          "rules",
+          "Some tags may appear only once: guid, locked and medium in the channel; " <>
+            "chapters, season and episode in an item; license once per channel or item."
+        ),
         &single/1
       ),
       rule(
         "p20.funding",
         :error,
         "tags/funding.md",
-        "<podcast:funding> needs a url and a text that apps show next to the link.",
+        dgettext(
+          "rules",
+          "<podcast:funding> needs a url and a text that apps show next to the link."
+        ),
         &funding/1
       ),
       rule(
         "p20.transcript",
         :error,
         "tags/transcript.md",
-        "<podcast:transcript> needs a url and a type (the transcript's mime type).",
+        dgettext(
+          "rules",
+          "<podcast:transcript> needs a url and a type (the transcript's mime type)."
+        ),
         &transcript/1
       ),
       rule(
         "p20.chapters",
         :error,
         "tags/chapters.md",
-        "<podcast:chapters> needs a url and a type.",
+        dgettext(
+          "rules",
+          "<podcast:chapters> needs a url and a type."
+        ),
         &chapters/1
       ),
       rule(
         "p20.chapters.type",
         :info,
         "tags/chapters.md",
-        "The preferred chapters format is JSON, type \"#{@chapters_type}\".",
+        dgettext(
+          "rules",
+          "The preferred chapters format is JSON, type \"%{type}\".",
+          type: @chapters_type
+        ),
         &chapters_type/1
       ),
       rule(
         "p20.person",
         :error,
         "tags/person.md",
-        "<podcast:person> needs the person's name or alias as its text.",
+        dgettext(
+          "rules",
+          "<podcast:person> needs the person's name or alias as its text."
+        ),
         &person/1
       ),
       rule(
         "p20.season",
         :error,
         "tags/season.md",
-        "<podcast:season> must contain the season number as a whole number.",
+        dgettext(
+          "rules",
+          "<podcast:season> must contain the season number as a whole number."
+        ),
         &season/1
       ),
       rule(
         "p20.episode",
         :error,
         "tags/episode.md",
-        "<podcast:episode> must contain the episode number, a decimal number such as 12 or 100.5.",
+        dgettext(
+          "rules",
+          "<podcast:episode> must contain the episode number, a decimal number such as 12 or 100.5."
+        ),
         &episode/1
       ),
       rule(
         "p20.soundbite",
         :error,
         "tags/soundbite.md",
-        "<podcast:soundbite> needs startTime and duration, both in seconds.",
+        dgettext(
+          "rules",
+          "<podcast:soundbite> needs startTime and duration, both in seconds."
+        ),
         &soundbite/1
       ),
       rule(
         "p20.soundbite.duration",
         :info,
         "tags/soundbite.md",
-        "A soundbite is recommended to last between 15 and 120 seconds.",
+        dgettext(
+          "rules",
+          "A soundbite is recommended to last between 15 and 120 seconds."
+        ),
         &soundbite_duration/1
       ),
       rule(
         "p20.location",
         :error,
         "tags/location.md",
-        "<podcast:location> needs a human readable location as its text.",
+        dgettext(
+          "rules",
+          "<podcast:location> needs a human readable location as its text."
+        ),
         &location/1
       ),
       rule(
         "p20.location.attributes",
         :warning,
         "tags/location.md",
-        "<podcast:location> attributes: rel is \"subject\" or \"creator\", geo a geo URI " <>
-          "(geo:latitude,longitude), osm an OpenStreetMap id such as R113314, country a " <>
-          "two-letter ISO 3166-1 code.",
+        dgettext(
+          "rules",
+          "<podcast:location> attributes: rel is \"subject\" or \"creator\", geo a geo URI " <>
+            "(geo:latitude,longitude), osm an OpenStreetMap id such as R113314, country a " <>
+            "two-letter ISO 3166-1 code."
+        ),
         &location_attributes/1
       ),
       rule(
         "p20.license",
         :error,
         "tags/license.md",
-        "<podcast:license> needs a license identifier (or a custom license's name) as its text.",
+        dgettext(
+          "rules",
+          "<podcast:license> needs a license identifier (or a custom license's name) as its text."
+        ),
         &license/1
       ),
       rule(
         "p20.medium",
         :error,
         "tags/medium.md",
-        "<podcast:medium> must be one of: " <> Enum.join(@mediums ++ @list_mediums, ", ") <> ".",
+        dgettext(
+          "rules",
+          "<podcast:medium> must be one of: %{mediums}.",
+          mediums: Enum.join(@mediums ++ @list_mediums, ", ")
+        ),
         &medium/1
       ),
       rule(
         "p20.trailer",
         :error,
         "tags/trailer.md",
-        "<podcast:trailer> needs a title as its text, a url and a pubdate in RFC 2822 " <>
-          "format; season and length, if given, are numbers.",
+        dgettext(
+          "rules",
+          "<podcast:trailer> needs a title as its text, a url and a pubdate in RFC 2822 " <>
+            "format; season and length, if given, are numbers."
+        ),
         &trailer/1
       ),
       rule(
         "p20.alternate_enclosure",
         :error,
         "tags/alternate-enclosure.md",
-        "<podcast:alternateEnclosure> needs a type and at least one <podcast:source> with a " <>
-          "uri; an optional, single <podcast:integrity> has a type (sri or pgp-signature) and a value.",
+        dgettext(
+          "rules",
+          "<podcast:alternateEnclosure> needs a type and at least one <podcast:source> with a " <>
+            "uri; an optional, single <podcast:integrity> has a type (sri or pgp-signature) and a value."
+        ),
         &alternate_enclosure/1
       ),
       rule(
         "p20.value",
         :error,
         "tags/value.md",
-        "<podcast:value> needs a type, a method and at least one <podcast:valueRecipient> " <>
-          "with type, address and split (a whole number of shares).",
+        dgettext(
+          "rules",
+          "<podcast:value> needs a type, a method and at least one <podcast:valueRecipient> " <>
+            "with type, address and split (a whole number of shares)."
+        ),
         &value/1
       ),
       rule(
         "p20.text.length",
         :warning,
         "1.0.md",
-        "Aggregators may cut texts longer than the spec's limits: 128 characters for most " <>
-          "texts, 32 for episode display, alternateEnclosure title and rel.",
+        dgettext(
+          "rules",
+          "Aggregators may cut texts longer than the spec's limits: 128 characters for most " <>
+            "texts, 32 for episode display, alternateEnclosure title and rel."
+        ),
         &text_length/1
       ),
       rule(
         "p20.https",
         :warning,
         "1.0.md",
-        "The namespace asks for https: links in its tags, not http:.",
+        dgettext(
+          "rules",
+          "The namespace asks for https: links in its tags, not http:."
+        ),
         &https/1
       )
     ]
@@ -287,7 +365,7 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
   defp occurrences(feed, local, where) do
     channel =
       if where in [:channel, :both],
-        do: for(tag <- tags(feed.channel, feed, local), do: {"Channel", tag}),
+        do: for(tag <- tags(feed.channel, feed, local), do: {dgettext("rules", "Channel"), tag}),
         else: []
 
     items =
@@ -296,7 +374,7 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
           for(
             {item, index} <- Enum.with_index(feed.items, 1),
             tag <- tags(item, feed, local),
-            do: {"Item #{index}", tag}
+            do: {item_label(index), tag}
           ),
         else: []
 
@@ -321,11 +399,19 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
         case Feed.attr(feed.root, :"xmlns:podcast") do
           nil ->
             [
-              "The feed uses podcast: tags but the <rss> element has no xmlns:podcast declaration."
+              dgettext(
+                "rules",
+                "The feed uses podcast: tags but the <rss> element has no xmlns:podcast declaration."
+              )
             ]
 
           other ->
-            ["xmlns:podcast is #{inspect(other)}, expected #{inspect(hd(@namespaces))}."]
+            [
+              dgettext("rules", "xmlns:podcast is %{value}, expected %{expected}.",
+                value: inspect(other),
+                expected: inspect(hd(@namespaces))
+              )
+            ]
         end
 
       true ->
@@ -342,9 +428,14 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
 
   defp recommended(feed, local) do
     cond do
-      not uses_namespace?(feed) -> :not_applicable
-      tags(feed.channel, feed, local) == [] -> ["The channel has no #{tag_name(feed, local)}."]
-      true -> []
+      not uses_namespace?(feed) ->
+        :not_applicable
+
+      tags(feed.channel, feed, local) == [] ->
+        [dgettext("rules", "The channel has no %{tag}.", tag: tag_name(feed, local))]
+
+      true ->
+        []
     end
   end
 
@@ -354,15 +445,26 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     end)
   end
 
-  defp guid_problems(feed, nil), do: ["#{tag_name(feed, "guid")} is empty."]
+  defp guid_problems(feed, nil),
+    do: [dgettext("rules", "%{tag} is empty.", tag: tag_name(feed, "guid"))]
 
   defp guid_problems(feed, value) do
     cond do
       not (value =~ @uuid) ->
-        ["#{tag_name(feed, "guid")} #{inspect(value)} is not a UUID."]
+        [
+          dgettext("rules", "%{tag} %{value} is not a UUID.",
+            tag: tag_name(feed, "guid"),
+            value: inspect(value)
+          )
+        ]
 
       String.at(value, 14) != "5" ->
-        ["#{tag_name(feed, "guid")} #{inspect(value)} is not a version 5 UUID."]
+        [
+          dgettext("rules", "%{tag} %{value} is not a version 5 UUID.",
+            tag: tag_name(feed, "guid"),
+            value: inspect(value)
+          )
+        ]
 
       true ->
         []
@@ -381,10 +483,18 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
 
     [
       if(value == nil or String.downcase(value) not in ["yes", "no"],
-        do: "#{tag_name(feed, "locked")} is #{inspect(value)}, expected \"yes\" or \"no\"."
+        do:
+          dgettext("rules", "%{tag} is %{value}, expected \"yes\" or \"no\".",
+            tag: tag_name(feed, "locked"),
+            value: inspect(value)
+          )
       ),
       if(owner != nil and not (owner =~ @email),
-        do: "#{tag_name(feed, "locked")} owner #{inspect(owner)} is not an email address."
+        do:
+          dgettext("rules", "%{tag} owner %{owner} is not an email address.",
+            tag: tag_name(feed, "locked"),
+            owner: inspect(owner)
+          )
       )
     ]
     |> Enum.reject(&is_nil/1)
@@ -392,10 +502,10 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
 
   defp single(feed) do
     parents =
-      [{"Channel", feed.channel, @single_in_channel}] ++
+      [{dgettext("rules", "Channel"), feed.channel, @single_in_channel}] ++
         for(
           {item, index} <- Enum.with_index(feed.items, 1),
-          do: {"Item #{index}", item, @single_in_item}
+          do: {item_label(index), item, @single_in_item}
         )
 
     counts =
@@ -408,7 +518,12 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     if_any(counts, fn counts ->
       for {label, local, count} <- counts,
           count > 1,
-          do: "#{label} has #{count} #{tag_name(feed, local)} elements, only one is allowed."
+          do:
+            dgettext("rules", "%{label} has %{count} %{tag} elements, only one is allowed.",
+              label: label,
+              count: count,
+              tag: tag_name(feed, local)
+            )
     end)
   end
 
@@ -417,7 +532,11 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
       for {_label, tag} <- mediums,
           value = Feed.text(tag) || "",
           value not in (@mediums ++ @list_mediums),
-          do: "#{tag_name(feed, "medium")} is #{inspect(value)}, which isn't a known medium."
+          do:
+            dgettext("rules", "%{tag} is %{value}, which isn't a known medium.",
+              tag: tag_name(feed, "medium"),
+              value: inspect(value)
+            )
     end)
   end
 
@@ -434,23 +553,41 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     length = Feed.attr(tag, :length)
 
     [
-      if(Feed.text(tag) == nil, do: "#{label}: #{name} has no title."),
-      if(blank?(Feed.attr(tag, :url)), do: "#{label}: #{name} has no url."),
+      if(Feed.text(tag) == nil,
+        do: dgettext("rules", "%{label}: %{tag} has no title.", label: label, tag: name)
+      ),
+      if(blank?(Feed.attr(tag, :url)),
+        do: dgettext("rules", "%{label}: %{tag} has no url.", label: label, tag: name)
+      ),
       cond do
         blank?(pubdate) ->
-          "#{label}: #{name} has no pubdate."
+          dgettext("rules", "%{label}: %{tag} has no pubdate.", label: label, tag: name)
 
         not (pubdate =~ @rfc2822_date) ->
-          "#{label}: #{name} pubdate #{inspect(pubdate)} is not in RFC 2822 format."
+          dgettext("rules", "%{label}: %{tag} pubdate %{value} is not in RFC 2822 format.",
+            label: label,
+            tag: name,
+            value: inspect(pubdate)
+          )
 
         true ->
           nil
       end,
       if(season != nil and not (season =~ @integer),
-        do: "#{label}: #{name} season #{inspect(season)} is not a whole number."
+        do:
+          dgettext("rules", "%{label}: %{tag} season %{value} is not a whole number.",
+            label: label,
+            tag: name,
+            value: inspect(season)
+          )
       ),
       if(length != nil and not (length =~ @integer),
-        do: "#{label}: #{name} length #{inspect(length)} is not a number of bytes."
+        do:
+          dgettext("rules", "%{label}: %{tag} length %{value} is not a number of bytes.",
+            label: label,
+            tag: name,
+            value: inspect(length)
+          )
       )
     ]
     |> Enum.reject(&is_nil/1)
@@ -463,10 +600,18 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
       for {label, tag} <- fundings,
           detail <- [
             if(blank?(Feed.attr(tag, :url)),
-              do: "#{label}: #{tag_name(feed, "funding")} has no url."
+              do:
+                dgettext("rules", "%{label}: %{tag} has no url.",
+                  label: label,
+                  tag: tag_name(feed, "funding")
+                )
             ),
             if(Feed.text(tag) == nil,
-              do: "#{label}: #{tag_name(feed, "funding")} has no text to show next to the link."
+              do:
+                dgettext("rules", "%{label}: %{tag} has no text to show next to the link.",
+                  label: label,
+                  tag: tag_name(feed, "funding")
+                )
             )
           ],
           detail != nil,
@@ -478,7 +623,11 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     if_any(occurrences(feed, "person", :both), fn people ->
       for {label, tag} <- people,
           Feed.text(tag) == nil,
-          do: "#{label}: #{tag_name(feed, "person")} has no name."
+          do:
+            dgettext("rules", "%{label}: %{tag} has no name.",
+              label: label,
+              tag: tag_name(feed, "person")
+            )
     end)
   end
 
@@ -486,7 +635,11 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     if_any(occurrences(feed, "location", :both), fn locations ->
       for {label, tag} <- locations,
           Feed.text(tag) == nil,
-          do: "#{label}: #{tag_name(feed, "location")} has no text."
+          do:
+            dgettext("rules", "%{label}: %{tag} has no text.",
+              label: label,
+              tag: tag_name(feed, "location")
+            )
     end)
   end
 
@@ -502,7 +655,12 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
           value = Feed.attr(tag, attribute),
           value != nil and not valid?.(value),
           do:
-            "#{label}: #{tag_name(feed, "location")} #{attribute} #{inspect(value)} is not valid."
+            dgettext("rules", "%{label}: %{tag} %{attribute} %{value} is not valid.",
+              label: label,
+              tag: tag_name(feed, "location"),
+              attribute: attribute,
+              value: inspect(value)
+            )
     end)
   end
 
@@ -510,7 +668,11 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     if_any(occurrences(feed, "license", :both), fn licenses ->
       for {label, tag} <- licenses,
           Feed.text(tag) == nil,
-          do: "#{label}: #{tag_name(feed, "license")} has no license identifier."
+          do:
+            dgettext("rules", "%{label}: %{tag} has no license identifier.",
+              label: label,
+              tag: tag_name(feed, "license")
+            )
     end)
   end
 
@@ -526,24 +688,43 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
 
     own =
       [
-        if(blank?(Feed.attr(tag, :type)), do: "#{label}: #{name} has no type."),
-        if(blank?(Feed.attr(tag, :method)), do: "#{label}: #{name} has no method."),
+        if(blank?(Feed.attr(tag, :type)),
+          do: dgettext("rules", "%{label}: %{tag} has no type.", label: label, tag: name)
+        ),
+        if(blank?(Feed.attr(tag, :method)),
+          do: dgettext("rules", "%{label}: %{tag} has no method.", label: label, tag: name)
+        ),
         if(recipients == [],
-          do: "#{label}: #{name} has no #{tag_name(feed, "valueRecipient")}."
+          do:
+            dgettext("rules", "%{label}: %{tag} has no %{recipient}.",
+              label: label,
+              tag: name,
+              recipient: tag_name(feed, "valueRecipient")
+            )
         )
       ]
 
     recipient_problems =
       for {recipient, index} <- Enum.with_index(recipients, 1),
+          binds = [label: label, tag: tag_name(feed, "valueRecipient"), index: index],
           detail <- [
-            if(blank?(Feed.attr(recipient, :type)), do: "has no type"),
-            if(blank?(Feed.attr(recipient, :address)), do: "has no address"),
+            if(blank?(Feed.attr(recipient, :type)),
+              do: dgettext("rules", "%{label}: %{tag} %{index} has no type.", binds)
+            ),
+            if(blank?(Feed.attr(recipient, :address)),
+              do: dgettext("rules", "%{label}: %{tag} %{index} has no address.", binds)
+            ),
             if(not ((Feed.attr(recipient, :split) || "") =~ @integer),
-              do: "split #{inspect(Feed.attr(recipient, :split))} is not a whole number"
+              do:
+                dgettext(
+                  "rules",
+                  "%{label}: %{tag} %{index} split %{value} is not a whole number.",
+                  [value: inspect(Feed.attr(recipient, :split))] ++ binds
+                )
             )
           ],
           detail != nil,
-          do: "#{label}: #{tag_name(feed, "valueRecipient")} #{index} #{detail}."
+          do: detail
 
     Enum.reject(own, &is_nil/1) ++ recipient_problems
   end
@@ -558,7 +739,12 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
             type: blank?(Feed.attr(tag, :type))
           ],
           missing,
-          do: "#{label}: #{tag_name(feed, "transcript")} has no #{attribute}."
+          do:
+            dgettext("rules", "%{label}: %{tag} has no %{attribute}.",
+              label: label,
+              tag: tag_name(feed, "transcript"),
+              attribute: attribute
+            )
     end)
   end
 
@@ -570,7 +756,12 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
             type: blank?(Feed.attr(tag, :type))
           ],
           missing,
-          do: "#{label}: #{tag_name(feed, "chapters")} has no #{attribute}."
+          do:
+            dgettext("rules", "%{label}: %{tag} has no %{attribute}.",
+              label: label,
+              tag: tag_name(feed, "chapters"),
+              attribute: attribute
+            )
     end)
   end
 
@@ -579,21 +770,33 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
       for {label, tag} <- chapters,
           type = Feed.attr(tag, :type),
           not blank?(type) and type != @chapters_type,
-          do: "#{label}: #{tag_name(feed, "chapters")} type is #{inspect(type)}."
+          do:
+            dgettext("rules", "%{label}: %{tag} type is %{type}.",
+              label: label,
+              tag: tag_name(feed, "chapters"),
+              type: inspect(type)
+            )
     end)
   end
 
-  defp season(feed), do: number(feed, "season", @integer, "a whole number")
-  defp episode(feed), do: number(feed, "episode", @decimal, "a number")
+  defp season(feed), do: number(feed, "season", @integer)
+  defp episode(feed), do: number(feed, "episode", @decimal)
 
-  defp number(feed, local, format, expected) do
+  defp number(feed, local, format) do
     if_any(occurrences(feed, local, :items), fn tags ->
       for {label, tag} <- tags,
           value = Feed.text(tag) || "",
           not (value =~ format),
-          do: "#{label}: #{tag_name(feed, local)} is #{inspect(value)}, expected #{expected}."
+          do:
+            number_problem(local, label: label, tag: tag_name(feed, local), value: inspect(value))
     end)
   end
+
+  defp number_problem("season", binds),
+    do: dgettext("rules", "%{label}: %{tag} is %{value}, expected a whole number.", binds)
+
+  defp number_problem(_episode, binds),
+    do: dgettext("rules", "%{label}: %{tag} is %{value}, expected a number.", binds)
 
   defp soundbite(feed) do
     if_any(occurrences(feed, "soundbite", :items), fn soundbites ->
@@ -602,8 +805,14 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
           value = Feed.attr(tag, attribute) || "",
           not (value =~ @decimal),
           do:
-            "#{label}: #{tag_name(feed, "soundbite")} #{attribute} is #{inspect(value)}, " <>
-              "expected a number of seconds."
+            dgettext(
+              "rules",
+              "%{label}: %{tag} %{attribute} is %{value}, expected a number of seconds.",
+              label: label,
+              tag: tag_name(feed, "soundbite"),
+              attribute: attribute,
+              value: inspect(value)
+            )
     end)
   end
 
@@ -618,7 +827,12 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
       for {label, value} <- durations,
           {seconds, _} = Float.parse(value),
           seconds < 15 or seconds > 120,
-          do: "#{label}: #{tag_name(feed, "soundbite")} lasts #{value} seconds."
+          do:
+            dgettext("rules", "%{label}: %{tag} lasts %{value} seconds.",
+              label: label,
+              tag: tag_name(feed, "soundbite"),
+              value: value
+            )
     end)
   end
 
@@ -640,21 +854,45 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
 
     integrity_problems =
       for integrity <- integrities,
+          binds = [label: label, tag: tag_name(feed, "integrity")],
           detail <- [
             if(Feed.attr(integrity, :type) not in @integrity_types,
-              do: "type #{inspect(Feed.attr(integrity, :type))} is not sri or pgp-signature"
+              do:
+                dgettext(
+                  "rules",
+                  "%{label}: %{tag} type %{type} is not sri or pgp-signature.",
+                  [type: inspect(Feed.attr(integrity, :type))] ++ binds
+                )
             ),
-            if(blank?(Feed.attr(integrity, :value)), do: "has no value")
+            if(blank?(Feed.attr(integrity, :value)),
+              do: dgettext("rules", "%{label}: %{tag} has no value.", binds)
+            )
           ],
           detail != nil,
-          do: "#{label}: #{tag_name(feed, "integrity")} #{detail}."
+          do: detail
 
     [
-      if(blank?(Feed.attr(tag, :type)), do: "#{label}: #{name} has no type."),
-      if(sources == [], do: "#{label}: #{name} has no #{tag_name(feed, "source")} with a uri."),
+      if(blank?(Feed.attr(tag, :type)),
+        do: dgettext("rules", "%{label}: %{tag} has no type.", label: label, tag: name)
+      ),
+      if(sources == [],
+        do:
+          dgettext("rules", "%{label}: %{tag} has no %{source} with a uri.",
+            label: label,
+            tag: name,
+            source: tag_name(feed, "source")
+          )
+      ),
       if(length(integrities) > 1,
         do:
-          "#{label}: #{name} has #{length(integrities)} #{tag_name(feed, "integrity")} elements, only one is allowed."
+          dgettext(
+            "rules",
+            "%{label}: %{tag} has %{count} %{integrity} elements, only one is allowed.",
+            label: label,
+            tag: name,
+            count: length(integrities),
+            integrity: tag_name(feed, "integrity")
+          )
       )
     ]
     |> Enum.reject(&is_nil/1)
@@ -675,8 +913,13 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
       for {label, local, field, limit, length} <- texts,
           length > limit,
           do:
-            "#{label}: #{tag_name(feed, local)} #{if field == :text, do: "text", else: field} " <>
-              "is #{length} characters, the limit is #{limit}."
+            length_problem(field,
+              label: label,
+              tag: tag_name(feed, local),
+              field: field,
+              length: length,
+              limit: limit
+            )
     end)
   end
 
@@ -691,9 +934,33 @@ defmodule CheckMyFeed.Rules.Podcasting20 do
     if_any(links, fn links ->
       for {label, local, attribute, url} <- links,
           String.downcase(url) |> String.starts_with?("http://"),
-          do: "#{label}: #{tag_name(feed, local)} #{attribute} #{inspect(url)} uses http:."
+          do:
+            dgettext("rules", "%{label}: %{tag} %{attribute} %{url} uses http:.",
+              label: label,
+              tag: tag_name(feed, local),
+              attribute: attribute,
+              url: inspect(url)
+            )
     end)
   end
+
+  defp length_problem(:text, binds),
+    do:
+      dgettext(
+        "rules",
+        "%{label}: %{tag} text is %{length} characters, the limit is %{limit}.",
+        binds
+      )
+
+  defp length_problem(_attribute, binds),
+    do:
+      dgettext(
+        "rules",
+        "%{label}: %{tag} %{field} is %{length} characters, the limit is %{limit}.",
+        binds
+      )
+
+  defp item_label(index), do: dgettext("rules", "Item %{index}", index: index)
 
   defp blank?(value), do: value in [nil, ""]
 end

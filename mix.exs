@@ -4,7 +4,7 @@ defmodule CheckMyFeed.MixProject do
   def project do
     [
       app: :check_my_feed,
-      version: "0.5.0",
+      version: "0.6.0",
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -31,13 +31,14 @@ defmodule CheckMyFeed.MixProject do
     [
       licenses: ["AGPL-3.0-or-later"],
       links: %{"Source" => "https://github.com/Panoptikum-social/check-my-feed"},
-      files: ~w(lib mix.exs README.md LICENSE)
+      files: ~w(lib priv mix.exs README.md LICENSE)
     ]
   end
 
   defp deps do
     [
       {:quinn, "~> 1.1"},
+      {:gettext, "~> 1.0"},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false}
     ]
   end

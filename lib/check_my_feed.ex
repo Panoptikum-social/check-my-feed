@@ -7,27 +7,46 @@ defmodule CheckMyFeed do
   looking at it: what it sees is exactly what a podcast app would get.
   """
 
+  use Gettext, backend: CheckMyFeed.Gettext
+
   alias CheckMyFeed.{Feed, Report, Rules}
 
-  @standard_names %{
-    rss2: "RSS 2.0",
-    apple: "Apple Podcasts",
-    podcasting20: "Podcasting 2.0"
-  }
+  @locales ~w(en de)
+
+  @doc "The languages the texts of rules and findings are available in."
+  def locales, do: @locales
 
   @doc """
   Runs all rules against `xml`.
+
+  Options:
+
+    * `:locale` - the language of descriptions and details, one of
+      `locales/0` (default "en"; anything else falls back to English).
 
   Returns `{:ok, %CheckMyFeed.Report{}}` with the `findings` (problems), the
   `passed` rules and the `not_applicable` ones (nothing in the feed for them to
   check), or `{:error, {:invalid_xml, reason}}` if the document can't be parsed
   at all.
   """
-  def check(xml) when is_binary(xml) do
-    with {:ok, feed} <- Feed.parse(xml) do
-      results = for rule <- Rules.all(), do: {rule, Rules.run(rule, feed)}
-      {:ok, report(results)}
-    end
+  def check(xml, opts \\ []) when is_binary(xml) do
+    in_locale(opts, fn ->
+      with {:ok, feed} <- Feed.parse(xml) do
+        results = for rule <- Rules.all(), do: {rule, Rules.run(rule, feed)}
+        {:ok, report(results)}
+      end
+    end)
+  end
+
+  # the rules build their texts while they run, so everything inside gets
+  # the chosen language
+  defp in_locale(opts, fun) do
+    Gettext.with_locale(CheckMyFeed.Gettext, locale(opts), fun)
+  end
+
+  defp locale(opts) do
+    locale = Keyword.get(opts, :locale)
+    if locale in @locales, do: locale, else: "en"
   end
 
   defp report(results) do
@@ -42,7 +61,7 @@ defmodule CheckMyFeed do
   @doc """
   Judges measurements the caller took of what a feed points to (the library
   itself still downloads nothing) and returns a `CheckMyFeed.Report` like
-  `check/1`, to be shown alongside it.
+  `check/2`, to be shown alongside it.
 
   `probes` is a map with any of:
 
@@ -62,16 +81,27 @@ defmodule CheckMyFeed do
       `nil`), `{:error, :index_at_end}` for an MP4 file that can't be read
       from its start, or `{:error, reason}`.
 
-  Only the rules for the keys present in `probes` run.
+  Only the rules for the keys present in `probes` run. Takes the same
+  `:locale` option as `check/2`.
   """
-  def check_probes(probes) when is_map(probes) do
-    results = for rule <- Rules.Probes.rules_for(probes), do: {rule, Rules.run(rule, probes)}
-    {:ok, report(results)}
+  def check_probes(probes, opts \\ []) when is_map(probes) do
+    in_locale(opts, fn ->
+      results = for rule <- Rules.Probes.rules_for(probes), do: {rule, Rules.run(rule, probes)}
+      {:ok, report(results)}
+    end)
   end
 
   @doc """
   The display name of a rule set, as found in `CheckMyFeed.Rule.standard` and
   `CheckMyFeed.Finding.standard`, e.g. `standard_name(:apple)` is "Apple Podcasts".
+  Takes the same `:locale` option as `check/2`.
   """
-  def standard_name(standard), do: Map.get(@standard_names, standard, to_string(standard))
+  def standard_name(standard, opts \\ []) do
+    in_locale(opts, fn -> name(standard) end)
+  end
+
+  defp name(:rss2), do: dgettext("rules", "RSS 2.0")
+  defp name(:apple), do: dgettext("rules", "Apple Podcasts")
+  defp name(:podcasting20), do: dgettext("rules", "Podcasting 2.0")
+  defp name(standard), do: to_string(standard)
 end
